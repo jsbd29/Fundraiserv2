@@ -2,7 +2,7 @@ using System;
 
 namespace Fundraiser.DTOs;
 
-public record UserREsponse
+public record UserResponse
 (
         Guid Id, 
         string Email, 
