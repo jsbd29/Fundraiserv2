@@ -1,0 +1,11 @@
+@Fundraiser_HostAddress = http://localhost:5156
+
+GET {{Fundraiser_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
+
+GET {{Fundraiser_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
