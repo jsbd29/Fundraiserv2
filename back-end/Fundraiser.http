@@ -8,4 +8,3 @@ Accept: application/json
 GET {{Fundraiser_HostAddress}}/weatherforecast/
 Accept: application/json
 
-###
