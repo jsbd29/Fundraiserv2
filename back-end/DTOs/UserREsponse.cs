@@ -6,6 +6,7 @@ public record UserResponse
 (
         Guid Id, 
         string Email, 
+        string Nickname,
         DateTime CreatedAt
         
 );
