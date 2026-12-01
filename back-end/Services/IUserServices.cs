@@ -8,6 +8,6 @@ namespace Fundraiser.Services;
 public interface IUserServices
 {
     Task<UserResponse?> RegisterAsync(RegisterRequest request);
-    Task<User?> ValidateCredentialAsync(LoginRequest request);
+    Task<User?> ValidateCredentialsAsync(LoginRequest request);
 
 }

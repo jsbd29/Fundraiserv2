@@ -8,7 +8,6 @@ using Fundraiser.Data;
 using Fundraiser.Endpoints;
 using Fundraiser.Models;
 using Fundraiser.Services;
-using System.Runtime.CompilerServices;
 
 
 
@@ -38,6 +37,5 @@ if (app.Environment.IsDevelopment())
 
 app.MapUserEndpoints();
 
-
-app.Run();
+await app.RunAsync();
 

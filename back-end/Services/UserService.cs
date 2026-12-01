@@ -19,12 +19,12 @@ public class UserService(
         var normalizedEmail = request.Email.Trim().ToLowerInvariant();
         var normalizedNickname = request.Nickname.Trim().ToLowerInvariant();
 
-        //Email already registered?
-        var emailExists =await db.Users.AnyAsync(u => u.Email == normalizedEmail);
-        if (emailExists)
+        //Email or nickname already registered?
+        var taken = await db.Users.AnyAsync(u =>
+            u.Email == normalizedEmail || u.Nickname == normalizedNickname);
+        if (taken)
         {
             return null;
-
         }
 
         //create user entity and hash the plain-text password
@@ -38,17 +38,27 @@ public class UserService(
 
         //Save to Psql
         db.Users.Add(user);
-        await db.SaveChangesAsync();
+        try
+        {
+            await db.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            // Unique index hit by a concurrent registration with the same email/nickname
+            return null;
+        }
 
         //map the safe response DTO
         return new UserResponse(user.Id, user.Email, user.Nickname, user.CreatedAt);
     }
-    public async Task<User> ValidateCredentialsAsync(LoginRequest request)
+    public async Task<User?> ValidateCredentialsAsync(LoginRequest request)
     {
         var identifier = request.Identifier.Trim().ToLowerInvariant();
 
-        var user = await db.Users.SingleOrDefaultAsync(u =>
-            u.Email == identifier || u.Nickname == identifier);
+        // Nicknames can't contain '@', so this tells email and nickname apart
+        var user = identifier.Contains('@')
+            ? await db.Users.SingleOrDefaultAsync(u => u.Email == identifier)
+            : await db.Users.SingleOrDefaultAsync(u => u.Nickname == identifier);
 
         if (user is null)
         {

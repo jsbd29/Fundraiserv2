@@ -5,6 +5,21 @@ Accept: application/json
 
 ###
 
-GET {{Fundraiser_HostAddress}}/weatherforecast/
-Accept: application/json
+POST {{Fundraiser_HostAddress}}/api/users/register
+Content-Type: application/json
 
+{
+  "email": "test@example.com",
+  "nickname": "tester",
+  "password": "Password123!"
+}
+
+###
+
+POST {{Fundraiser_HostAddress}}/api/users/login
+Content-Type: application/json
+
+{
+  "identifier": "tester",
+  "password": "Password123!"
+}
