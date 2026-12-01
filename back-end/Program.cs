@@ -1,6 +1,8 @@
+using System.Text;
 using Microsoft.AspNetCore.Identity;
-
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
 
 using Scalar.AspNetCore;
 
@@ -24,6 +26,26 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddScoped<IUserServices, UserService>();
+builder.Services.AddScoped<ITokenService, TokenService>();
+
+var jwSecret = builder.Configuration["Jwt:Secret"]
+    ?? throw new InvalidOperationException("JWT Secret is missing.");
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+.AddJwtBearer(options =>{
+options.TokenValidationParameters = new TokenValidationParameters
+{
+    ValidateIssuer = true,
+    ValidateAudience = true,
+    ValidateLifetime =true,
+    ValidateIssuerSigningKey = true,
+    ValidIssuer = builder.Configuration["Jwt:Issuer"],
+    ValidAudience = builder.Configuration["Jwt:Audience"],
+    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwSecret))
+    
+};
+});
+builder.Services.AddAuthorization();
 
 
 var app = builder.Build();
@@ -36,6 +58,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapUserEndpoints();
+app.UseAuthentication();
+app.UseAuthorization();
 
 await app.RunAsync();
 

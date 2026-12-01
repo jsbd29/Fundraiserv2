@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Fundraiser.DTOs;
 using Fundraiser.Services;
 
@@ -26,7 +27,10 @@ public static class UserEndpoints
         .Produces(StatusCodes.Status409Conflict)
         .ProducesValidationProblem();
 
-        group.MapPost("/login", async (LoginRequest request, IUserServices userService) =>
+        group.MapPost("/login", async (
+            LoginRequest request, 
+            IUserServices userService,
+            ITokenService tokenService) =>
         {
             var user = await userService.ValidateCredentialsAsync(request);
 
@@ -34,14 +38,29 @@ public static class UserEndpoints
             {
                 return Results.Unauthorized();
             }
+            var token = tokenService.CreateToken(user);
+            var userDto = new UserResponse(user.Id, user.Email, user.Nickname, user.CreatedAt);
+
             // Never return the User entity: it contains PasswordHash
-            return Results.Ok(new UserResponse(user.Id, user.Email, user.Nickname, user.CreatedAt));
+            return Results.Ok(new AuthResponse(token, userDto));
         })
         .WithName("LoginUser")
-        .WithSummary("Log in with email or nickname")
+        .WithSummary("Authenticate with email or nickname and receive a JWT")
         .Produces<UserResponse>(StatusCodes.Status200OK)
         .Produces(StatusCodes.Status401Unauthorized)
         .ProducesValidationProblem();
+
+        group.MapGet("/me", (ClaimsPrincipal principal)=>
+        {
+            var userId = principal.FindFirstValue(ClaimTypes.NameIdentifier);
+            var email = principal.FindFirstValue(ClaimTypes.Email);
+            var nickname = principal.FindFirstValue("nickname");
+
+            return Results.Ok(new{ userId, email, nickname});
+        })
+        .RequireAuthorization()
+        .WithName("GetCurrentUser")
+        .WithSummary("Get the current authenticated user's claims");
 
         return app;
     }
