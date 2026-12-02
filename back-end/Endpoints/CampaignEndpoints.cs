@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Fundraiser.DTOs;
+using Fundraiser.Extensions;
 using Fundraiser.Services;
 
 namespace Fundraiser.Endpoints;
@@ -36,13 +37,13 @@ public static class CampaignEndpoints
             ClaimsPrincipal principal,
             ICampaignService campaignService) =>
         {
-            var sub = principal.FindFirstValue("sub");
-            if (!Guid.TryParse(sub, out var ownerId))
+            if (principal.GetUserId() is not Guid ownerId)
             {
                 return Results.Unauthorized();
             }
 
-            if (request.Deadline <= DateTime.UtcNow)
+            // ToUniversalTime() so a "+02:00" offset in the JSON is compared correctly.
+            if (request.Deadline.ToUniversalTime() <= DateTime.UtcNow)
             {
                 return Results.BadRequest(new { message = "Deadline must be in the future." });
             }
@@ -61,23 +62,21 @@ public static class CampaignEndpoints
             ClaimsPrincipal principal,
             ICampaignService campaignService) =>
         {
-            var sub = principal.FindFirstValue("sub");
-            if (!Guid.TryParse(sub, out var userId))
+            if (principal.GetUserId() is not Guid userId)
             {
                 return Results.Unauthorized();
             }
 
-            if (request.Deadline <= DateTime.UtcNow)
-            {
-                return Results.BadRequest(new { message = "Deadline must be in the future." });
-            }
-
+            // The "deadline must be in the future" rule lives in the service for updates,
+            // because it only applies when the deadline actually changes (see UpdateAsync).
             var (result, updated) = await campaignService.UpdateAsync(id, request, userId);
 
             return result switch
             {
                 CampaignActionResult.NotFound => Results.NotFound(),
                 CampaignActionResult.Forbidden => Results.Forbid(),
+                CampaignActionResult.InvalidDeadline =>
+                    Results.BadRequest(new { message = "Deadline must be in the future." }),
                 _ => Results.Ok(updated)
             };
         })
@@ -92,8 +91,7 @@ public static class CampaignEndpoints
             ClaimsPrincipal principal,
             ICampaignService campaignService) =>
         {
-            var sub = principal.FindFirstValue("sub");
-            if (!Guid.TryParse(sub, out var userId))
+            if (principal.GetUserId() is not Guid userId)
             {
                 return Results.Unauthorized();
             }

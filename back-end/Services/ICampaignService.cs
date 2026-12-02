@@ -7,7 +7,9 @@ public enum CampaignActionResult
     Success,
     NotFound,
     Forbidden,
-    HasDonationsConflict // <-- Add this value
+    HasDonationsConflict,
+    // Update tried to move the deadline to a past date (only checked when it actually changes).
+    InvalidDeadline
 }
 
 public interface ICampaignService

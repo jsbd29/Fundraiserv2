@@ -4,7 +4,7 @@ public class User
 {
     public Guid Id { get; set; } = Guid.NewGuid();
 
-    public ICollection<Campaign> Campains {get; set;} = [];
+    public ICollection<Campaign> Campaigns { get; set; } = [];
 
     // Stored lowercased + trimmed so "Bob@Mail.com" and "bob@mail.com" are the same account.
     public required string Email { get; set; }

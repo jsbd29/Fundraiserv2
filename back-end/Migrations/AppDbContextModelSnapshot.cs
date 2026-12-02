@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261202015547_AddDonations";
+    public override string LastMigrationId => "20261202174726_FixCampaignCreatedAtColumn";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -138,7 +138,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("Fundraiser.Models.Campaign", b =>
             {
                 b.HasOne("Fundraiser.Models.User", "Owner")
-                    .WithMany("Campains")
+                    .WithMany("Campaigns")
                     .HasForeignKey("OwnerId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
@@ -171,7 +171,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Fundraiser.Models.User", b =>
             {
-                b.Navigation("Campains");
+                b.Navigation("Campaigns");
 
                 b.Navigation("Donations");
             });

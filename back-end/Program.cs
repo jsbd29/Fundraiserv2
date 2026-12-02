@@ -32,10 +32,10 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 );
 
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
-builder.Services.AddScoped<IUserServices, UserService>();
+builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<ICampaignService, CampaignService>();
-builder.Services.AddScoped<IDonationServices, DonationService>();
+builder.Services.AddScoped<IDonationService, DonationService>();
 
 builder
     .Services.AddOptions<JwtOptions>()
@@ -100,7 +100,12 @@ if (app.Environment.IsDevelopment())
     app.MapScalarApiReference();
 }
 
-app.UseHttpsRedirection();
+// Only force HTTPS outside Development. In dev the React app calls http://localhost:5156;
+// a 307 redirect to https would break the browser's CORS preflight (OPTIONS) request.
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
 
 // Pass the exact constant name so it matches AddPolicy above
 app.UseCors(FrontendCorsPolicy);

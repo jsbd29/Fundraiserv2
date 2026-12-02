@@ -1,6 +1,6 @@
-using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using Fundraiser.DTOs;
+using Fundraiser.Extensions;
 using Fundraiser.Services;
 
 namespace Fundraiser.Endpoints;
@@ -14,8 +14,13 @@ public static class UserEndpoints
             .WithTags("Users");
 
         // POST /api/users/register  (public)
-        // 201 + user on success, 409 if email/nickname taken, 400 if validation fails.
-        group.MapPost("/register", async (RegisterRequest request, IUserServices userService) =>
+        // 201 + { token, user } on success, 409 if email/nickname taken, 400 if validation fails.
+        // Returning a token here logs the user in immediately, so the front end doesn't need
+        // a second "login" request right after signing up.
+        group.MapPost("/register", async (
+            RegisterRequest request,
+            IUserService userService,
+            ITokenService tokenService) =>
         {
             var user = await userService.RegisterAsync(request);
 
@@ -24,12 +29,14 @@ public static class UserEndpoints
                 return Results.Conflict(new { message = "An account with this email or nickname already exists." });
             }
 
+            var token = tokenService.CreateToken(user);
+
             // 201 Created + a Location header pointing at the new resource.
-            return Results.Created($"/api/users/{user.Id}", user);
+            return Results.Created($"/api/users/{user.Id}", new AuthResponse(token, UserService.ToResponse(user)));
         })
         .WithName("RegisterUser")
-        .WithSummary("Register a new user account")
-        .Produces<UserResponse>(StatusCodes.Status201Created)
+        .WithSummary("Register a new user account and receive a JWT")
+        .Produces<AuthResponse>(StatusCodes.Status201Created)
         .Produces(StatusCodes.Status409Conflict)
         .ProducesValidationProblem();
 
@@ -38,7 +45,7 @@ public static class UserEndpoints
         // on later requests as "Authorization: Bearer <token>".
         group.MapPost("/login", async (
             LoginRequest request,
-            IUserServices userService,
+            IUserService userService,
             ITokenService tokenService) =>
         {
             var user = await userService.ValidateCredentialsAsync(request);
@@ -65,12 +72,11 @@ public static class UserEndpoints
         // RequireAuthorization() makes the auth middleware reject missing/invalid/expired
         // tokens with 401 before this code runs. By the time we're inside, the token's
         // claims are available on ClaimsPrincipal.
-        group.MapGet("/me", async (ClaimsPrincipal principal, IUserServices userService) =>
+        group.MapGet("/me", async (ClaimsPrincipal principal, IUserService userService) =>
         {
-            // "sub" holds the user id we put in the token (TokenService). We read the raw
-            // JWT name because MapInboundClaims = false in Program.cs.
-            var sub = principal.FindFirstValue(JwtRegisteredClaimNames.Sub);
-            if (!Guid.TryParse(sub, out var userId))
+            // "sub" holds the user id we put in the token (TokenService).
+            // GetUserId() lives in Extensions/ClaimsPrincipalExtensions.cs.
+            if (principal.GetUserId() is not Guid userId)
             {
                 return Results.Unauthorized();
             }

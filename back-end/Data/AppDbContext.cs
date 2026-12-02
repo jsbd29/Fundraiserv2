@@ -33,7 +33,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
             entity
                 .HasOne(c => c.Owner)
-                .WithMany(u => u.Campains)
+                .WithMany(u => u.Campaigns)
                 .HasForeignKey(c => c.OwnerId)
                 .OnDelete(DeleteBehavior.Cascade);
         });

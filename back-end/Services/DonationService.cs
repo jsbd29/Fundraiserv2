@@ -5,9 +5,9 @@ using Fundraiser.Models;
 
 namespace Fundraiser.Services;
 
-public class DonationService(AppDbContext db) : IDonationServices
+public class DonationService(AppDbContext db) : IDonationService
 {
-    public async Task<(DonationResponse? Donation, string? Error)> CreateAsync(
+    public async Task<(DonationResult Result, DonationResponse? Donation)> CreateAsync(
         Guid campaignId,
         CreateDonationRequest request,
         Guid? donorId)
@@ -19,12 +19,12 @@ public class DonationService(AppDbContext db) : IDonationServices
 
         if (campaign is null)
         {
-            return (null, "Campaign not found.");
+            return (DonationResult.CampaignNotFound, null);
         }
 
         if (campaign.Deadline <= DateTime.UtcNow)
         {
-            return (null, "This campaign has ended and is no longer accepting donations.");
+            return (DonationResult.CampaignEnded, null);
         }
 
         // Resolve display name: logged-in nickname > guest input > "Anonymous"
@@ -80,11 +80,18 @@ public class DonationService(AppDbContext db) : IDonationServices
             updatedTotal
         );
 
-        return (response, null);
+        return (DonationResult.Success, response);
     }
 
-    public async Task<List<DonationResponse>> GetByCampaignIdAsync(Guid campaignId)
+    public async Task<List<DonationResponse>?> GetByCampaignIdAsync(Guid campaignId)
     {
+        // Without this check an unknown id returns 200 [] which looks like "no donations yet".
+        var campaignExists = await db.Campaigns.AnyAsync(c => c.Id == campaignId);
+        if (!campaignExists)
+        {
+            return null;
+        }
+
         return await db.Donations
             .AsNoTracking()
             .Where(d => d.CampaignId == campaignId)

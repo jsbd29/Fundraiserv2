@@ -1,4 +1,3 @@
-using System;
 using Microsoft.EntityFrameworkCore;
 using Fundraiser.Data;
 using Fundraiser.DTOs;
@@ -15,7 +14,7 @@ public class CampaignService(AppDbContext db) : ICampaignService
             Title = request.Title.Trim(),
             Description = request.Description.Trim(),
             GoalAmount = request.GoalAmount,
-            Deadline = DateTime.SpecifyKind(request.Deadline, DateTimeKind.Utc),
+            Deadline = ToUtc(request.Deadline),
             OwnerId = ownerId
         };
 
@@ -91,10 +90,17 @@ public class CampaignService(AppDbContext db) : ICampaignService
         if (campaign.OwnerId != userId)
             return (CampaignActionResult.Forbidden, null);
 
+        // Only validate the deadline if the owner actually changed it. Otherwise an owner
+        // could never fix a typo in the title once the campaign had ended, because the
+        // (unchanged) deadline would already be in the past.
+        var newDeadline = ToUtc(request.Deadline);
+        if (newDeadline != campaign.Deadline && newDeadline <= DateTime.UtcNow)
+            return (CampaignActionResult.InvalidDeadline, null);
+
         campaign.Title = request.Title.Trim();
         campaign.Description = request.Description.Trim();
         campaign.GoalAmount = request.GoalAmount;
-        campaign.Deadline = DateTime.SpecifyKind(request.Deadline, DateTimeKind.Utc);
+        campaign.Deadline = newDeadline;
 
         await db.SaveChangesAsync();
 
@@ -133,4 +139,17 @@ public class CampaignService(AppDbContext db) : ICampaignService
         await db.Campaigns.Where(c => c.Id == id).ExecuteDeleteAsync();
         return CampaignActionResult.Success;
     }
+
+    // Converts any incoming DateTime to real UTC.
+    // SpecifyKind(..., Utc) only RELABELS the value without shifting the clock: if the JSON
+    // was "2026-12-31T10:00:00+02:00", ASP.NET parses it as LOCAL time (Kind=Local), and just
+    // relabelling it as UTC would store the wrong instant. ToUniversalTime() actually converts.
+    // Values with Kind=Unspecified (no offset in the JSON) are treated as already UTC.
+    // (Postgres "timestamp with time zone" columns require Kind=Utc via Npgsql.)
+    private static DateTime ToUtc(DateTime value) => value.Kind switch
+    {
+        DateTimeKind.Utc => value,
+        DateTimeKind.Local => value.ToUniversalTime(),
+        _ => DateTime.SpecifyKind(value, DateTimeKind.Utc)
+    };
 }

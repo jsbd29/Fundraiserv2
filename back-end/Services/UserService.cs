@@ -8,7 +8,7 @@ namespace Fundraiser.Services;
 
 public class UserService(
     AppDbContext db,
-    IPasswordHasher<User> passwordHasher) : IUserServices
+    IPasswordHasher<User> passwordHasher) : IUserService
 {
     // A real hash of a throwaway password, computed once when the app starts.
     // Used when login can't find the user, so we still spend the same time hashing
@@ -18,7 +18,7 @@ public class UserService(
     private static readonly string DummyPasswordHash =
         new PasswordHasher<User>().HashPassword(DummyUser, Guid.NewGuid().ToString());
 
-    public async Task<UserResponse?> RegisterAsync(RegisterRequest request)
+    public async Task<User?> RegisterAsync(RegisterRequest request)
     {
         // Normalize: trim spaces and lowercase, so lookups are case-insensitive.
         var normalizedEmail = request.Email.Trim().ToLowerInvariant();
@@ -58,8 +58,9 @@ public class UserService(
             return null;
         }
 
-        // Map to the DTO: the response must never include PasswordHash.
-        return ToResponse(user);
+        // Return the entity: the endpoint needs it to create a token, and maps it with
+        // ToResponse() before sending, so PasswordHash never leaves the server.
+        return user;
     }
 
     public async Task<User?> ValidateCredentialsAsync(LoginRequest request)
