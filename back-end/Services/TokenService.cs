@@ -1,43 +1,44 @@
 using System.Text;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
-using Fundraiser.Models;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
-using Microsoft.EntityFrameworkCore.Metadata.Internal;
-
+using Fundraiser.Models;
+using Fundraiser.Options;
 
 namespace Fundraiser.Services;
 
-public class TokenService(IConfiguration config) : ITokenService
+// Creates the JWT the client sends back as "Authorization: Bearer <token>".
+// IOptions<JwtOptions> is already validated at startup, so no null checks here.
+public class TokenService(IOptions<JwtOptions> options) : ITokenService
 {
-    public string  CreateToken(User user)
-{
-    var secret = config["Jwt:secret"]
-    ?? throw new InvalidCastException("JWT Secret is missing!");
-    
-    var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret));
+    private readonly JwtOptions _jwt = options.Value;
 
-    var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
-    
-    var claims = new List<Claim>
+    public string CreateToken(User user)
     {
-        new(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
-        new(JwtRegisteredClaimNames.Email, user.Email),
-        new("nickname", user.Nickname),
-        new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
-    };
+        // The same secret is used to SIGN here and to VERIFY in Program.cs (AddJwtBearer).
+        // Anyone holding it can forge tokens, which is why it lives in user secrets.
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwt.Secret));
+        var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
-    var expires = DateTime.UtcNow.AddMinutes(
-        double.Parse(config["Jwt:ExpirationMinutes"] ?? "60"));
+        // Claims = facts about the user stored inside the token. They are signed
+        // (can't be changed) but NOT encrypted: anyone can read them at jwt.io,
+        // so never put secrets here.
+        var claims = new List<Claim>
+        {
+            new(JwtRegisteredClaimNames.Sub, user.Id.ToString()),   // "sub": who the token is about
+            new(JwtRegisteredClaimNames.Email, user.Email),         // "email"
+            new("nickname", user.Nickname),                         // custom claim, display form
+            new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()) // unique token id
+        };
 
-    var token = new JwtSecurityToken(
-        issuer: config["Jwt:Issuer"],
-        audience: config["Jwt:Audience"],
-        claims:claims,
-        expires: expires,
-        signingCredentials: credentials
-    );
-    return new JwtSecurityTokenHandler().WriteToken(token);
-}
+        var token = new JwtSecurityToken(
+            issuer: _jwt.Issuer,
+            audience: _jwt.Audience,
+            claims: claims,
+            expires: DateTime.UtcNow.AddMinutes(_jwt.ExpirationMinutes),
+            signingCredentials: credentials);
 
+        return new JwtSecurityTokenHandler().WriteToken(token);
+    }
 }

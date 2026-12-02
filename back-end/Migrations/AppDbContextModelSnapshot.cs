@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261201145203_AddUserNickname";
+    public override string LastMigrationId => "20261202005223_AddCampaigns";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -26,6 +26,44 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+
+        modelBuilder.Entity("Fundraiser.Models.Campaign", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<decimal>("CurrentAmount")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
+
+                b.Property<DateTime>("Deadline")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Description")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<decimal>("GoalAmount")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
+
+                b.Property<Guid>("OwnerId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Title")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.HasKey("Id");
+
+                b.HasIndex("OwnerId");
+
+                b.ToTable("Campaigns");
+            });
 
         modelBuilder.Entity("Fundraiser.Models.User", b =>
             {
@@ -44,6 +82,10 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasColumnType("text");
 
+                b.Property<string>("NormalizedNickname")
+                    .IsRequired()
+                    .HasColumnType("text");
+
                 b.Property<string>("PasswordHash")
                     .IsRequired()
                     .HasColumnType("text");
@@ -53,10 +95,26 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("Email")
                     .IsUnique();
 
-                b.HasIndex("Nickname")
+                b.HasIndex("NormalizedNickname")
                     .IsUnique();
 
                 b.ToTable("Users");
+            });
+
+        modelBuilder.Entity("Fundraiser.Models.Campaign", b =>
+            {
+                b.HasOne("Fundraiser.Models.User", "Owner")
+                    .WithMany("Campains")
+                    .HasForeignKey("OwnerId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Owner");
+            });
+
+        modelBuilder.Entity("Fundraiser.Models.User", b =>
+            {
+                b.Navigation("Campains");
             });
 #pragma warning restore 612, 618
     }
