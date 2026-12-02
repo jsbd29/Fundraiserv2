@@ -22,4 +22,5 @@ public class User
     public required string PasswordHash { get; set; }
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public ICollection<Donation> Donations { get; set; } = [];
 }

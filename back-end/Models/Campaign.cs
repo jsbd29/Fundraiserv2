@@ -17,4 +17,6 @@ public class Campaign
     public Guid OwnerId { get; set; }
     public User Owner { get; set; } = null!;
 
+    public ICollection<Donation>Donations { get; set; } =[];
+
 }

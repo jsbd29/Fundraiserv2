@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261202005223_AddCampaigns";
+    public override string LastMigrationId => "20261202015547_AddDonations";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -63,6 +63,40 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("OwnerId");
 
                 b.ToTable("Campaigns");
+            });
+
+        modelBuilder.Entity("Fundraiser.Models.Donation", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<decimal>("Amount")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
+
+                b.Property<Guid>("CampaignId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("DonorId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("DonorName")
+                    .HasColumnType("text");
+
+                b.Property<string>("Message")
+                    .HasColumnType("text");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CampaignId");
+
+                b.HasIndex("DonorId");
+
+                b.ToTable("Donations");
             });
 
         modelBuilder.Entity("Fundraiser.Models.User", b =>
@@ -112,9 +146,34 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Owner");
             });
 
+        modelBuilder.Entity("Fundraiser.Models.Donation", b =>
+            {
+                b.HasOne("Fundraiser.Models.Campaign", "Campaign")
+                    .WithMany("Donations")
+                    .HasForeignKey("CampaignId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Fundraiser.Models.User", "Donor")
+                    .WithMany("Donations")
+                    .HasForeignKey("DonorId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.Navigation("Campaign");
+
+                b.Navigation("Donor");
+            });
+
+        modelBuilder.Entity("Fundraiser.Models.Campaign", b =>
+            {
+                b.Navigation("Donations");
+            });
+
         modelBuilder.Entity("Fundraiser.Models.User", b =>
             {
                 b.Navigation("Campains");
+
+                b.Navigation("Donations");
             });
 #pragma warning restore 612, 618
     }

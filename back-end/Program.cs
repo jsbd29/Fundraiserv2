@@ -97,6 +97,7 @@ builder.Services.AddCors(options =>
         .AllowAnyMethod());
 });
 builder.Services.AddScoped<ICampaignService, CampaignService>();
+builder.Services.AddScoped<IDonationServices, DonationService>();
 var app = builder.Build();
 
 // ---------------------------------------------------------------------------
@@ -124,5 +125,6 @@ app.UseAuthorization();           // enforces .RequireAuthorization()
 app.MapUserEndpoints();
 
 app.MapCampaignEndpoints();
+app.MapDonationEndpoints();
 
 await app.RunAsync();
