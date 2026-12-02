@@ -24,7 +24,7 @@ public class CampaignService(AppDbContext db) : ICampaignService
 
         var ownerNickname = await db.Users
             .Where(u => u.Id == ownerId)
-            .Select(u => u.Nickname) // <-- Fixed: u.Nickname (was uint.Nickname)
+            .Select(u => u.Nickname)
             .SingleAsync();
 
         return new CampaignResponse(
@@ -75,6 +75,62 @@ public class CampaignService(AppDbContext db) : ICampaignService
                 c.OwnerId,
                 c.Owner.Nickname
             ))
-            .SingleOrDefaultAsync(); // <-- Fixed: SingleOrDefaultAsync (was SingleOrDefault)
+            .SingleOrDefaultAsync();
+    }
+
+    public async Task<(CampaignActionResult Result, CampaignResponse? Campaign)> UpdateAsync(
+        Guid id, UpdateCampaignRequest request, Guid userId)
+    {
+        var campaign = await db.Campaigns
+            .Include(c => c.Owner)
+            .SingleOrDefaultAsync(c => c.Id == id);
+
+        if (campaign is null)
+            return (CampaignActionResult.NotFound, null);
+
+        if (campaign.OwnerId != userId)
+            return (CampaignActionResult.Forbidden, null);
+
+        campaign.Title = request.Title.Trim();
+        campaign.Description = request.Description.Trim();
+        campaign.GoalAmount = request.GoalAmount;
+        campaign.Deadline = DateTime.SpecifyKind(request.Deadline, DateTimeKind.Utc);
+
+        await db.SaveChangesAsync();
+
+        var response = new CampaignResponse(
+            campaign.Id,
+            campaign.Title,
+            campaign.Description,
+            campaign.GoalAmount,
+            campaign.CurrentAmount,
+            campaign.Deadline,
+            campaign.CreatedAt,
+            campaign.OwnerId,
+            campaign.Owner.Nickname
+        );
+
+        return (CampaignActionResult.Success, response);
+    }
+
+    public async Task<CampaignActionResult> DeleteAsync(
+        Guid id, Guid userId, bool confirmWithDonations = false)
+    {
+        var campaign = await db.Campaigns
+            .Where(c => c.Id == id)
+            .Select(c => new { c.Id, c.OwnerId, c.CurrentAmount })
+            .SingleOrDefaultAsync();
+
+        if (campaign is null)
+            return CampaignActionResult.NotFound;
+
+        if (campaign.OwnerId != userId)
+            return CampaignActionResult.Forbidden;
+
+        if (campaign.CurrentAmount > 0 && !confirmWithDonations)
+            return CampaignActionResult.HasDonationsConflict;
+
+        await db.Campaigns.Where(c => c.Id == id).ExecuteDeleteAsync();
+        return CampaignActionResult.Success;
     }
 }
