@@ -87,7 +87,9 @@ public static class CampaignEndpoints
         // 5. Protected: Owner-only Delete with Donation Safeguard
         group.MapDelete("/{id:guid}", async (
             Guid id,
-            [FromQuery] bool confirm,
+            // Optional: without "= false" Minimal APIs treat a bool query parameter as
+            // required, so a plain DELETE (no ?confirm) threw instead of returning 204/403/409.
+            [FromQuery] bool confirm = false,
             ClaimsPrincipal principal,
             ICampaignService campaignService) =>
         {
