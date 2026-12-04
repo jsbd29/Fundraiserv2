@@ -486,5 +486,7 @@ $RECYCLE.BIN/
 # Vim temporary swap files
 *.swp
 
+# Local Markdown notes stay out of git, except the README.
 *.md
+!README.md
 .env
