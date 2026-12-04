@@ -117,3 +117,7 @@ app.MapCampaignEndpoints();
 app.MapDonationEndpoints();
 
 await app.RunAsync();
+
+// Makes the compiler-generated Program class visible to the test project,
+// so WebApplicationFactory<Program> can start the real API in memory.
+public partial class Program { }

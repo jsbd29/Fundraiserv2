@@ -19,9 +19,7 @@ jobs:
   api:
     name: API (.NET 10)
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: back-end
+    # Runs at the repo root so restore/build/test cover the whole solution (API + tests).
     steps:
       - uses: actions/checkout@v5
 
@@ -45,7 +43,10 @@ jobs:
       - name: Build
         run: dotnet build --no-restore --configuration Release
 
-      # A test step (dotnet test, with Docker for Testcontainers) is added in the tests PR.
+      # Integration tests start a real PostgreSQL container (Testcontainers);
+      # GitHub's ubuntu runners have Docker installed.
+      - name: Test
+        run: dotnet test --no-build --configuration Release --logger "console;verbosity=normal"
 
   web:
     name: Web (React + TypeScript)
