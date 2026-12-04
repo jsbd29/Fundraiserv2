@@ -1,0 +1,73 @@
+# CI: proves every push and pull request builds.
+# Two independent jobs so a frontend failure doesn't hide a backend one (and vice versa).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Cancel an older run on the same branch when a new commit arrives (saves CI minutes).
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read # least privilege: CI only needs to read the code
+
+jobs:
+  api:
+    name: API (.NET 10)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: back-end
+    steps:
+      - uses: actions/checkout@v5
+
+      # Reads global.json so CI uses the same SDK band as local machines.
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore
+
+      # Supply-chain check: fail if any direct OR transitive package has a known vulnerability.
+      - name: Check for vulnerable packages
+        run: |
+          dotnet list package --vulnerable --include-transitive | tee vulnerable.txt
+          if grep -q "has the following vulnerable packages" vulnerable.txt; then
+            echo "::error::Vulnerable NuGet packages found (see list above)."
+            exit 1
+          fi
+
+      - name: Build
+        run: dotnet build --no-restore --configuration Release
+
+      # A test step (dotnet test, with Docker for Testcontainers) is added in the tests PR.
+
+  web:
+    name: Web (React + TypeScript)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: front-end/fundraiser-web
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: front-end/fundraiser-web/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      # "build" runs tsc -b (type check) before vite build.
+      - name: Type check and build
+        run: npm run build
