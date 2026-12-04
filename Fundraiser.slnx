@@ -1,8 +1,13 @@
 <Solution>
+<<<<<<< HEAD
   <Folder Name="/back-end/">
     <Project Path="back-end/Fundraiser.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Fundraiser.Tests/Fundraiser.Tests.csproj" />
   </Folder>
+=======
+  <Project Path="back-end/Fundraiser.csproj" />
+  <Project Path="tests/Fundraiser.Tests/Fundraiser.Tests.csproj" />
+>>>>>>> e423463 (updates)
 </Solution>

@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
+<<<<<<< HEAD
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -18,6 +19,28 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
+=======
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <!-- xUnit v3 test projects are executables -->
+    <OutputType>Exe</OutputType>
+    <!-- xUnit1051 asks every async call to receive TestContext.Current.CancellationToken.
+         Useful for huge suites; for a capstone it only adds noise, so it's switched off. -->
+    <NoWarn>$(NoWarn);xUnit1051</NoWarn>
+    <!-- .NET 10+ `dotnet test` runs tests through Microsoft.Testing.Platform (MTP);
+         see global.json at the repo root, which opts the whole repo in. -->
+    <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Hosts the real API in memory so tests can send real HTTP requests -->
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="11.0.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageReference Include="xunit.v3" Version="4.0.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.1" />
+>>>>>>> e423463 (updates)
   </ItemGroup>
 
   <ItemGroup>
@@ -25,7 +48,11 @@
   </ItemGroup>
 
   <ItemGroup>
+<<<<<<< HEAD
     <ProjectReference Include="..\..\back-end\Fundraiser.csproj" />
+=======
+    <ProjectReference Include="../../back-end/Fundraiser.csproj" />
+>>>>>>> e423463 (updates)
   </ItemGroup>
 
 </Project>
