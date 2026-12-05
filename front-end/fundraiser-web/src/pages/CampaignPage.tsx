@@ -5,7 +5,6 @@ import { api, ApiError } from '../api/client';
 import { useAuth } from '../context/useAuth';
 import { DonateForm } from '../components/DonateForm';
 import { MAX_GOAL } from '../types/api';
-import { ProgressBar } from '../components/ProgressBar';
 
 export function CampaignPage() {
     const { id } = useParams<{ id: string }>();
@@ -87,14 +86,14 @@ export function CampaignPage() {
     });
 
     if (isLoading) {
-        return <div className="py-12 text-center text-sm text-ink-muted">Loading campaign...</div>;
+        return <div className="py-12 text-center text-sm text-slate-500">Loading campaign...</div>;
     }
 
     if (isError || !campaign) {
         return (
-            <div className="card mx-auto mt-6 max-w-md text-center">
-                <p className="font-medium text-danger">Campaign not found.</p>
-                <Link to="/" className="btn btn-secondary btn-sm mt-4">
+            <div className="rounded-xl bg-red-50 p-6 text-center">
+                <p className="font-medium text-red-700">Campaign not found.</p>
+                <Link to="/" className="mt-3 inline-block text-sm text-emerald-600 hover:underline">
                     ← Back to all campaigns
                 </Link>
             </div>
@@ -123,10 +122,10 @@ export function CampaignPage() {
     };
 
     return (
-        <div className="mt-6 grid gap-6 lg:grid-cols-3">
+        <div className="grid gap-8 lg:grid-cols-3">
             {/* Left Column: Campaign Story & Donor Activity */}
             <div className="space-y-6 lg:col-span-2">
-                <div className="card p-8">
+                <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
                     {isEditing ? (
                         <form
                             onSubmit={(e) => {
@@ -135,12 +134,12 @@ export function CampaignPage() {
                             }}
                             className="space-y-4"
                         >
-                            <h2 className="h-section">Edit Campaign</h2>
+                            <h2 className="text-xl font-bold text-slate-900">Edit Campaign</h2>
                             {editError && (
-                                <div className="alert-error">{editError}</div>
+                                <div className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{editError}</div>
                             )}
                             <div>
-                                <label className="label">Title</label>
+                                <label className="block text-sm font-medium text-slate-700">Title</label>
                                 <input
                                     type="text"
                                     required
@@ -148,11 +147,11 @@ export function CampaignPage() {
                                     maxLength={120}
                                     value={editTitle}
                                     onChange={(e) => setEditTitle(e.target.value)}
-                                    className="input"
+                                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
                                 />
                             </div>
                             <div>
-                                <label className="label">Description</label>
+                                <label className="block text-sm font-medium text-slate-700">Description</label>
                                 <textarea
                                     required
                                     rows={4}
@@ -160,12 +159,12 @@ export function CampaignPage() {
                                     maxLength={2000}
                                     value={editDescription}
                                     onChange={(e) => setEditDescription(e.target.value)}
-                                    className="input"
+                                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
                                 />
                             </div>
                             <div className="grid gap-4 sm:grid-cols-2">
                                 <div>
-                                    <label className="label">Goal ($)</label>
+                                    <label className="block text-sm font-medium text-slate-700">Goal ($)</label>
                                     <input
                                         type="number"
                                         required
@@ -174,17 +173,17 @@ export function CampaignPage() {
                                         step="0.01"
                                         value={editGoal}
                                         onChange={(e) => setEditGoal(e.target.value)}
-                                        className="input"
+                                        className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
                                     />
                                 </div>
                                 <div>
-                                    <label className="label">Deadline</label>
+                                    <label className="block text-sm font-medium text-slate-700">Deadline</label>
                                     <input
                                         type="date"
                                         required
                                         value={editDeadline}
                                         onChange={(e) => setEditDeadline(e.target.value)}
-                                        className="input"
+                                        className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
                                     />
                                 </div>
                             </div>
@@ -192,14 +191,14 @@ export function CampaignPage() {
                                 <button
                                     type="submit"
                                     disabled={updateMutation.isPending}
-                                    className="btn btn-primary"
+                                    className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
                                 >
                                     {updateMutation.isPending ? 'Saving...' : 'Save Changes'}
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => setIsEditing(false)}
-                                    className="btn btn-secondary"
+                                    className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
                                 >
                                     Cancel
                                 </button>
@@ -208,8 +207,8 @@ export function CampaignPage() {
                     ) : (
                         <>
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                                <span className="text-xs font-medium text-ink-muted">
-                                    Organized by <strong className="text-ink">@{campaign.ownerNickname}</strong> ·{' '}
+                                <span className="text-xs font-medium text-slate-500">
+                                    Organized by <strong className="text-slate-700">@{campaign.ownerNickname}</strong> ·{' '}
                                     {isEnded ? 'Ended' : 'Ends'} {new Date(campaign.deadline).toLocaleDateString()}
                                 </span>
 
@@ -217,14 +216,14 @@ export function CampaignPage() {
                                     <div className="flex gap-2">
                                         <button
                                             onClick={startEditing}
-                                            className="btn btn-secondary btn-sm"
+                                            className="rounded-lg border border-slate-300 px-3 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                                         >
                                             Edit
                                         </button>
                                         <button
                                             onClick={startDelete}
                                             disabled={deleteMutation.isPending}
-                                            className="btn btn-danger-soft btn-sm"
+                                            className="rounded-lg border border-red-200 bg-red-50 px-3 py-1 text-xs font-semibold text-red-700 hover:bg-red-100"
                                         >
                                             Delete
                                         </button>
@@ -233,24 +232,24 @@ export function CampaignPage() {
                             </div>
 
                             {deleteError && (
-                                <div className="alert-error mt-4">{deleteError}</div>
+                                <div className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{deleteError}</div>
                             )}
 
                             {/* Two-step deletion confirmation banner when backend returns 409 Conflict */}
                             {deleteWarning && (
-                                <div className="alert-warning mt-4">
-                                    <p className="font-semibold">{deleteWarning}</p>
+                                <div className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-4">
+                                    <p className="text-sm font-semibold text-amber-900">{deleteWarning}</p>
                                     <div className="mt-3 flex gap-3">
                                         <button
                                             onClick={() => deleteMutation.mutate(true)}
                                             disabled={deleteMutation.isPending}
-                                            className="btn btn-danger btn-sm"
+                                            className="rounded-lg bg-red-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-red-700"
                                         >
                                             {deleteMutation.isPending ? 'Deleting...' : 'Yes, Permanently Delete'}
                                         </button>
                                         <button
                                             onClick={() => setDeleteWarning(null)}
-                                            className="btn btn-secondary btn-sm"
+                                            className="rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                                         >
                                             Cancel
                                         </button>
@@ -258,36 +257,36 @@ export function CampaignPage() {
                                 </div>
                             )}
 
-                            <h1 className="h-page mt-4">
+                            <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900">
                                 {campaign.title}
                             </h1>
                             {/* whitespace-pre-line keeps the line breaks the owner typed */}
-                            <p className="mt-4 whitespace-pre-line text-ink/85">{campaign.description}</p>
+                            <p className="mt-4 whitespace-pre-line text-slate-700">{campaign.description}</p>
                         </>
                     )}
                 </div>
 
                 {/* Donor activity */}
-                <div className="card p-8">
-                    <h2 className="h-section">
+                <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+                    <h2 className="text-lg font-bold text-slate-900">
                         Donations {donations && donations.length > 0 && `(${donations.length})`}
                     </h2>
                     {!donations || donations.length === 0 ? (
-                        <p className="mt-3 text-sm text-ink-muted">No donations yet. Be the first!</p>
+                        <p className="mt-3 text-sm text-slate-500">No donations yet. Be the first!</p>
                     ) : (
-                        <ul className="mt-4 space-y-2">
+                        <ul className="mt-4 divide-y divide-slate-100">
                             {donations.map((d) => (
-                                <li key={d.id} className="rounded-2xl border border-white/60 bg-white/40 px-4 py-3">
+                                <li key={d.id} className="py-3">
                                     <div className="flex items-baseline justify-between">
-                                        <span className="text-sm font-semibold text-ink">
+                                        <span className="text-sm font-semibold text-slate-800">
                                             {d.donorDisplayName}
                                         </span>
-                                        <span className="chip chip-brand">
+                                        <span className="text-sm font-bold text-emerald-600">
                                             ${d.amount.toLocaleString()}
                                         </span>
                                     </div>
-                                    {d.message && <p className="mt-1 text-sm text-ink-muted">“{d.message}”</p>}
-                                    <p className="mt-1 text-xs text-ink-muted/70">
+                                    {d.message && <p className="mt-1 text-sm text-slate-600">“{d.message}”</p>}
+                                    <p className="mt-1 text-xs text-slate-400">
                                         {new Date(d.createdAt).toLocaleString()}
                                     </p>
                                 </li>
@@ -298,26 +297,26 @@ export function CampaignPage() {
             </div>
 
             {/* Right Column: Progress + Donate */}
-            <aside className="space-y-6 lg:sticky lg:top-28 lg:self-start">
-                {/* Stats: this page's single dark focal block (.card-deep), so the raised
-                    amount is the first thing you see. */}
-                <div className="card card-deep">
-                    <p className="eyebrow text-lavender-200">Raised</p>
-                    <p className="mt-1 text-4xl font-semibold tracking-tight">
+            <aside className="space-y-6">
+                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                    <p className="text-2xl font-bold text-slate-900">
                         ${campaign.currentAmount.toLocaleString()}
                     </p>
-                    <p className="text-sm text-white/70">
+                    <p className="text-sm text-slate-500">
                         raised of ${campaign.goalAmount.toLocaleString()} goal
                     </p>
-                    <div className="mt-4">
-                        <ProgressBar percent={progress} />
+                    <div className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+                        <div
+                            className="h-full rounded-full bg-emerald-500 transition-all"
+                            style={{ width: `${progress}%` }}
+                        />
                     </div>
-                    <p className="mt-2 text-xs font-semibold text-lavender-200">{progress}% funded</p>
+                    <p className="mt-2 text-xs font-semibold text-emerald-600">{progress}% funded</p>
                 </div>
 
-                <div className="card">
+                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
                     {isEnded ? (
-                        <p className="text-sm font-medium text-ink-muted">
+                        <p className="text-sm font-medium text-slate-600">
                             This campaign has ended and is no longer accepting donations.
                         </p>
                     ) : (

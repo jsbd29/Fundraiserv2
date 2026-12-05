@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { CampaignResponse } from '../types/api';
-import { ProgressBar } from './ProgressBar';
 
 interface CampaignCardProps {
     campaign: CampaignResponse;
@@ -22,40 +21,45 @@ export function CampaignCard({ campaign }: CampaignCardProps) {
     );
 
     return (
-        // Every card uses the same neutral glass (.card) so the grid reads as one calm set;
-        // colour only appears in small, meaningful places (chips + progress bar).
-        // .card-hover = lift + deeper shadow on hover.
-        <Link to={`/campaigns/${campaign.id}`} className="card card-hover flex flex-col justify-between">
+        <Link
+            to={`/campaigns/${campaign.id}`}
+            className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+        >
             <div>
-                <div className="flex items-center justify-between text-xs text-ink-muted">
+                <div className="flex items-center justify-between text-xs text-slate-500">
                     <span>by @{campaign.ownerNickname}</span>
-                    {/* Lavender (info) chip while running, peach (warm) chip once ended */}
-                    {daysLeft === 0 ? (
-                        <span className="chip chip-warm">Ended</span>
-                    ) : (
-                        <span className="chip chip-accent">{daysLeft}d left</span>
-                    )}
+                    <span>{daysLeft === 0 ? 'Ended' : `${daysLeft}d left`}</span>
                 </div>
 
-                <h2 className="h-section mt-3 line-clamp-1">{campaign.title}</h2>
-                <p className="mt-2 line-clamp-2 text-sm text-ink-muted">{campaign.description}</p>
+                <h2 className="mt-2 line-clamp-1 text-lg font-bold text-slate-900">
+                    {campaign.title}
+                </h2>
+                <p className="mt-2 line-clamp-2 text-sm text-slate-600">
+                    {campaign.description}
+                </p>
             </div>
 
             <div className="mt-6">
-                <ProgressBar percent={progress} />
+                <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                    <div
+                        className="h-full rounded-full bg-emerald-500 transition-all"
+                        style={{ width: `${progress}%` }}
+                    />
+                </div>
 
                 <div className="mt-3 flex items-baseline justify-between">
                     <div>
-                        <span className="text-base font-bold text-ink">
+                        <span className="text-base font-bold text-slate-900">
                             ${campaign.currentAmount.toLocaleString()}
                         </span>
-                        <span className="ml-1 text-xs text-ink-muted">
+                        <span className="ml-1 text-xs text-slate-500">
                             raised of ${campaign.goalAmount.toLocaleString()}
                         </span>
                     </div>
-                    <span className="chip chip-brand">{progress}%</span>
+                    <span className="text-xs font-semibold text-emerald-600">{progress}%</span>
                 </div>
             </div>
         </Link>
     );
 }
+
