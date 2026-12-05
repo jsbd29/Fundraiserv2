@@ -66,8 +66,11 @@ jobs:
         run: dotnet build --no-restore --configuration Release
 
       # Integration tests run against the real PostgreSQL service above.
+      # global.json switches `dotnet test` to Microsoft.Testing.Platform (MTP). MTP does not
+      # accept VSTest options such as --logger: it exits with code 5 (invalid command line)
+      # before running any test. That is what broke CI in PR #5.
       - name: Test
-        run: dotnet test --no-build --configuration Release --logger "console;verbosity=normal"
+        run: dotnet test --no-build --configuration Release
 
   web:
     name: Web (React + TypeScript)
