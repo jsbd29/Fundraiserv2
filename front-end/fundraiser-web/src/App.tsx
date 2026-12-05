@@ -1,10 +1,11 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
-import { Navbar } from './components/Navbar';
+import { Layout } from './components/Layout';
 import { useAuth } from './context/useAuth';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { CreateCampaignPage } from './pages/CreateCampaignPage';
 import { CampaignPage } from './pages/CampaignPage';
+import { ComingSoonPage } from './pages/ComingSoonPage';
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated } = useAuth();
@@ -13,27 +14,27 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 
 export default function App() {
   return (
-    // No background here: <body> paints the canvas colour and the colourful blobs
-    // (index.css). A bg-canvas on this div used to cover the blobs completely.
-    <div className="min-h-screen text-ink">
-      <Navbar />
-      {/* Wider on big screens (max-w-6xl) and more side padding as the window grows. */}
-      <main className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6 lg:px-8">
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/campaigns/:id" element={<CampaignPage />} />
-          <Route
-            path="/campaigns/new"
-            element={
-              <ProtectedRoute>
-                <CreateCampaignPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </main>
-    </div>
+    // Layout = the FundFriends frame (green page, rounded sheet, header, pink rule, footer).
+    <Layout>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        {/* /browse reuses the list page for now (with ?search= filtering). It gets its own
+            Figma layout in the browse PR. */}
+        <Route path="/browse" element={<HomePage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/campaigns/:id" element={<CampaignPage />} />
+        <Route
+          path="/campaigns/new"
+          element={
+            <ProtectedRoute>
+              <CreateCampaignPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route path="/about" element={<ComingSoonPage title="About FundFriends" />} />
+        <Route path="/contact" element={<ComingSoonPage title="Contact" />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </Layout>
   );
 }
