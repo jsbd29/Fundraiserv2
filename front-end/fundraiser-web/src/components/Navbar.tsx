@@ -1,14 +1,29 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
 import { DisplayOptions } from './DisplayOptions';
+import { SearchBar } from './SearchBar';
+import logo from '../assets/fundfriends-logo.png';
 
-// Two layouts from one component:
-//  - md and wider (≥ 768px, tablets in landscape and desktops): every link in one row.
-//  - narrower (phones, small tablets): logo + "Aa" + a ☰ button that opens a stacked menu.
-// Tailwind's `hidden md:flex` / `md:hidden` swaps between them with CSS only.
+// Text links from the Figma header. NavLink knows whether its route is the current page:
+// it sets aria-current="page" for screen readers and gives us `isActive` for the styling.
+// Active = pink underline (Figma) + bold. The pink alone is too faint (2.24:1), so the
+// weight change is what makes the state visible to everyone.
+const linkClass = ({ isActive }: { isActive: boolean }) =>
+    `rounded-sm text-lg text-ink decoration-rule decoration-2 underline-offset-8 hover:underline focus-visible:shadow-glow focus-visible:outline-none xl:text-xl ${
+        isActive ? 'font-semibold underline' : ''
+    }`;
+
+// Same links, as big tappable rows for the phone menu.
+const menuLinkClass = ({ isActive }: { isActive: boolean }) =>
+    `btn w-full ${isActive ? 'btn-primary' : 'btn-secondary'}`;
+
+// The FundFriends header: logo, search pill, links. Two layouts from one component:
+//  - lg and wider (≥ 1024px): logo | search | links in one row, like the Figma frame.
+//  - narrower: logo + "Aa" + ☰ on the first row, the search pill full width below,
+//    and the links in a dropdown menu.
 export function Navbar() {
-    const { user, isAuthenticated, logout } = useAuth();
+    const { isAuthenticated, logout } = useAuth();
     const navigate = useNavigate();
     const [menuOpen, setMenuOpen] = useState(false);
 
@@ -22,7 +37,6 @@ export function Navbar() {
         return () => document.removeEventListener('keydown', onKeyDown);
     }, [menuOpen]);
 
-    // Every menu link calls this, so the menu closes once you navigate.
     const closeMenu = () => setMenuOpen(false);
 
     const handleLogout = () => {
@@ -31,100 +45,87 @@ export function Navbar() {
         navigate('/');
     };
 
+    // One list of links for both layouts, so desktop and phone can't drift apart.
+    // Guest: Home · Browse · Login. Logged in: Home · Browse · Create · Log out (Figma).
+    // ("Dashboard" joins this list in the dashboard PR, when the page exists.)
+    // `end` on Home: otherwise "/" would count as active on every page.
+    const links = [
+        { to: '/', label: 'Home', end: true },
+        { to: '/browse', label: 'Browse' },
+        ...(isAuthenticated ? [{ to: '/campaigns/new', label: 'Create' }] : [{ to: '/login', label: 'Login' }]),
+    ];
+
     return (
-        // "sticky top-4" keeps the bar floating at the top while you scroll. Because it is
-        // glass (see the `glass` utility in index.css), the page content blurs behind it.
-        // Same max width and side padding as <main> in App.tsx, so the edges line up.
-        <header className="sticky top-4 z-20 mx-auto max-w-6xl px-4 pt-6 sm:px-6 lg:px-8">
-            {/* relative: the Display options panel and the phone menu position against this bar */}
-            <div className="glass relative flex items-center justify-between gap-3 rounded-full py-2.5 pl-4 pr-2.5 sm:py-3 sm:pl-5 sm:pr-3">
+        <header className="relative px-4 pt-4 pb-4 sm:px-8 lg:pt-2 lg:pb-3">
+            <div className="flex items-center gap-4 lg:gap-8">
                 <Link
                     to="/"
                     onClick={closeMenu}
-                    className="flex items-center gap-2 text-lg font-bold tracking-tight text-steel-600 dark:text-accent-200"
+                    className="shrink-0 rounded-2xl focus-visible:shadow-glow focus-visible:outline-none"
                 >
-                    {/* Small pink → lavender "logo" bubble */}
-                    <span
-                        aria-hidden
-                        className="grid h-8 w-8 place-items-center rounded-full bg-linear-to-br from-blush-400 to-accent-500 text-sm text-white shadow-glass-sm"
-                    >
-                        F
-                    </span>
-                    Fundraiser
+                    {/* Figma shows the 500×500 logo cropped to a 200×137 box (object-cover),
+                        which trims the empty margin around the round badge. Same here,
+                        scaled down on small screens. dark:invert keeps the black lines visible. */}
+                    <img
+                        src={logo}
+                        alt="FundFriends home"
+                        width={200}
+                        height={137}
+                        className="aspect-[200/137] w-28 object-cover dark:invert sm:w-36 xl:w-[200px]"
+                    />
                 </Link>
 
-                <div className="flex items-center gap-2 md:gap-3">
-                    {/* Desktop / tablet row */}
-                    <nav aria-label="Main" className="hidden items-center gap-3 md:flex">
-                        <Link to="/" className="text-sm font-medium text-ink-muted hover:text-ink">
-                            Explore
-                        </Link>
+                <SearchBar className="hidden max-w-[631px] flex-1 lg:block" />
 
-                        {isAuthenticated ? (
-                            <>
-                                <Link to="/campaigns/new" className="btn btn-primary btn-sm">
-                                    + Start a Campaign
-                                </Link>
-                                <span className="hidden text-sm text-ink-muted lg:inline">
-                                    Hi, <span className="font-semibold text-ink">{user?.nickname}</span>
-                                </span>
-                                <button onClick={handleLogout} className="btn btn-secondary btn-sm">
-                                    Log out
-                                </button>
-                            </>
-                        ) : (
-                            <Link to="/login" className="btn btn-blush btn-sm">
-                                Log in / Sign up
-                            </Link>
-                        )}
-                    </nav>
+                <nav aria-label="Main" className="ml-auto hidden items-center gap-6 lg:flex">
+                    {links.map((l) => (
+                        <NavLink key={l.to} to={l.to} end={l.end} className={linkClass}>
+                            {l.label}
+                        </NavLink>
+                    ))}
+                    {isAuthenticated && (
+                        <button type="button" onClick={handleLogout} className={linkClass({ isActive: false })}>
+                            Logout
+                        </button>
+                    )}
+                </nav>
 
+                <div className="ml-auto flex items-center gap-2 lg:ml-0">
                     <DisplayOptions />
-
-                    {/* Phone menu button: only below md */}
                     <button
                         type="button"
                         onClick={() => setMenuOpen((o) => !o)}
                         aria-label={menuOpen ? 'Close menu' : 'Open menu'}
                         aria-expanded={menuOpen}
                         aria-controls="mobile-menu"
-                        className="btn btn-secondary btn-sm w-9 px-0 text-base md:hidden pointer-coarse:min-w-11"
+                        className="btn btn-secondary btn-sm w-9 px-0 text-base lg:hidden pointer-coarse:min-w-11"
                     >
                         <span aria-hidden>{menuOpen ? '✕' : '☰'}</span>
                     </button>
                 </div>
-
-                {/* Phone menu: a glass panel under the bar with full-width, easy-to-tap buttons */}
-                {menuOpen && (
-                    <nav
-                        id="mobile-menu"
-                        aria-label="Main"
-                        className="popover absolute inset-x-0 top-full z-30 mt-3 flex flex-col gap-2 p-4 md:hidden"
-                    >
-                        <Link to="/" onClick={closeMenu} className="btn btn-secondary w-full">
-                            Explore campaigns
-                        </Link>
-
-                        {isAuthenticated ? (
-                            <>
-                                <Link to="/campaigns/new" onClick={closeMenu} className="btn btn-primary w-full">
-                                    + Start a Campaign
-                                </Link>
-                                <p className="px-1 pt-1 text-center text-sm text-ink-muted">
-                                    Signed in as <span className="font-semibold text-ink">{user?.nickname}</span>
-                                </p>
-                                <button onClick={handleLogout} className="btn btn-secondary w-full">
-                                    Log out
-                                </button>
-                            </>
-                        ) : (
-                            <Link to="/login" onClick={closeMenu} className="btn btn-blush w-full">
-                                Log in / Sign up
-                            </Link>
-                        )}
-                    </nav>
-                )}
             </div>
+
+            {/* Below lg the search pill gets its own full-width row. */}
+            <SearchBar className="mt-3 lg:hidden" />
+
+            {menuOpen && (
+                <nav
+                    id="mobile-menu"
+                    aria-label="Main"
+                    className="popover absolute inset-x-4 top-full z-30 mt-2 flex flex-col gap-2 p-4 lg:hidden"
+                >
+                    {links.map((l) => (
+                        <NavLink key={l.to} to={l.to} end={l.end} onClick={closeMenu} className={menuLinkClass}>
+                            {l.label}
+                        </NavLink>
+                    ))}
+                    {isAuthenticated && (
+                        <button type="button" onClick={handleLogout} className="btn btn-secondary w-full">
+                            Logout
+                        </button>
+                    )}
+                </nav>
+            )}
         </header>
     );
 }

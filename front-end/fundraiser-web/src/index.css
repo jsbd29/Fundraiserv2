@@ -28,6 +28,28 @@
  * Steel is used as a dark neutral (the hero gradient), not as a separate colour.
  */
 @theme {
+  /*
+   * FUNDFRIENDS LAYOUT (v3, from the Figma file "FundFriends Site Layout")
+   * The whole site sits on a pastel-green page inside ONE big off-white rounded
+   * "sheet". A thick pink rule separates the header from the content.
+   *   bg-page   → the green around the sheet
+   *   bg-sheet  → the sheet itself
+   *   bg-rule   → the pink rule. Decoration only: 2.24:1 on the sheet, so it's
+   *               never the ONLY sign of something (active links are also bold).
+   *   bg-field  → grey search pill; text-field-ink is its placeholder. Figma's
+   *               #787272 was 3.34:1 on the grey (fails AA), #5c5757 is 5.03:1.
+   */
+  --color-page: #b5e3bb;
+  --color-sheet: #fafafa;
+  --color-rule: #f589a3;
+  --color-field: #d9d9d9;
+  --color-field-ink: #5c5757;
+  --radius-sheet: 18px; /* → rounded-sheet */
+
+  /* Figma uses Inter. We don't download a web font (no extra network request):
+     Inter is used if it's installed, otherwise the system UI font. */
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
   /* Backgrounds: a warm light grey page with lighter "paper" on top */
   --color-canvas: #e7e5e1;
   --color-surface: #f3f2ee;
@@ -157,10 +179,6 @@
   :root {
     --shade: 74 8 39; /* accent-900: drop shadows carry a hint of the accent */
     --shine: 255 255 255; /* rim highlights on glass */
-    --blob-1: rgb(143 168 148 / 0.55); /* sage, top-left */
-    --blob-2: rgb(224 26 118 / 0.28); /* accent #E01A76, top-right (lower opacity: it's vivid) */
-    --blob-3: rgb(233 203 174 / 0.45); /* peach, bottom-right */
-    --page-base: linear-gradient(160deg, #e3e0ee 0%, #e7e5e1 50%, #dde4dc 100%);
   }
 
   /*
@@ -177,10 +195,12 @@
     --color-rim: #9a8a96; /* dim mauve rim; white would glare on dark */
     --shade: 0 0 0;
     --shine: 160 150 165;
-    --blob-1: rgb(99 123 105 / 0.35);
-    --blob-2: rgb(143 15 74 / 0.4);
-    --blob-3: rgb(168 96 124 / 0.22);
-    --page-base: linear-gradient(160deg, #17152a 0%, #15141f 50%, #141c19 100%);
+    /* FundFriends layout in dark: deep green page, dark sheet, dimmer pink rule */
+    --color-page: #13231a;
+    --color-sheet: #1d1b2b;
+    --color-rule: #b8546f;
+    --color-field: #2a2838;
+    --color-field-ink: #c9c4d6; /* 8.46:1 on the dark field */
   }
 
   /*
@@ -211,13 +231,7 @@
     --color-accent-600: #94466f;
     --color-accent-700: #7f3d63;
     --color-accent-900: #3f1e31;
-    --blob-2: rgb(204 121 167 / 0.35);
-    --blob-1: rgb(86 180 233 / 0.45);
-    --blob-3: rgb(230 159 0 / 0.3);
-  }
-  :root[data-palette="cb"][data-theme="dark"] {
-    --blob-1: rgb(0 114 178 / 0.35);
-    --blob-3: rgb(230 159 0 / 0.18);
+    /* The green page and pink rule are decoration (no meaning), so they stay as they are. */
   }
 
   /*
@@ -250,30 +264,13 @@
     translate: none !important;
   }
 
-  body {
-    @apply min-h-screen bg-canvas text-ink antialiased;
-  }
-
   /*
-   * Glass is only visible when there is something colourful BEHIND it to blur.
-   * These large, soft radial "blobs" give the frosted panels something to refract.
-   * Layers are listed top → bottom; the LAST one is the base wash.
-   *
-   * It's a fixed layer behind the page (not body { background-attachment: fixed })
-   * because iOS Safari ignores background-attachment: fixed and repaints it badly
-   * while scrolling. z-index: -1 puts it under all the content.
+   * v3: the page is the flat FundFriends green (Figma). The v2 colourful radial
+   * "blobs" were removed: content now sits on the solid sheet, so nothing behind
+   * the glass panels would show through them anyway.
    */
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background-image:
-      radial-gradient(42rem 42rem at 5% 0%, var(--blob-1), transparent 65%),
-      radial-gradient(40rem 40rem at 100% 10%, var(--blob-2), transparent 65%),
-      radial-gradient(36rem 36rem at 80% 100%, var(--blob-3), transparent 65%),
-      var(--page-base);
+  body {
+    @apply min-h-screen bg-page font-sans text-ink antialiased;
   }
 }
 

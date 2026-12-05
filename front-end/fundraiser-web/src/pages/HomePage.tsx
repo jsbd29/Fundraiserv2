@@ -1,13 +1,27 @@
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../api/client';
 import { CampaignCard } from '../components/CampaignCard';
+import type { CampaignResponse } from '../types/api';
+
+// TEMPORARY client-side search (until the back end gets ?search= in a later PR).
+// "@name" searches only the owner's nickname, anything else searches title + description.
+// "#tags" aren't supported: campaigns have no tags.
+function matchesSearch(c: CampaignResponse, search: string): boolean {
+    const q = search.toLowerCase();
+    if (q.startsWith('@')) return c.ownerNickname.toLowerCase().includes(q.slice(1));
+    return c.title.toLowerCase().includes(q) || c.description.toLowerCase().includes(q);
+}
 
 export function HomePage() {
-    const { data: campaigns, isLoading, isError, error } = useQuery({
+    const [params] = useSearchParams();
+    const search = params.get('search')?.trim() ?? '';
+
+    const { data: allCampaigns, isLoading, isError, error } = useQuery({
         queryKey: ['campaigns'],
         queryFn: api.getCampaigns,
     });
+    const campaigns = search ? allCampaigns?.filter((c) => matchesSearch(c, search)) : allCampaigns;
 
     if (isLoading) {
         return (
@@ -26,7 +40,7 @@ export function HomePage() {
     }
 
     // Totals for the hero stats. reduce() adds up currentAmount across every campaign.
-    const totalRaised = (campaigns ?? []).reduce((sum, c) => sum + c.currentAmount, 0);
+    const totalRaised = (allCampaigns ?? []).reduce((sum, c) => sum + c.currentAmount, 0);
 
     return (
         <div>
@@ -47,7 +61,7 @@ export function HomePage() {
                 <div className="mt-6 flex flex-wrap items-center gap-3">
                     {/* Small frosted stat pills */}
                     <span className="chip chip-on-dark px-4 py-1.5 text-sm">
-                        {campaigns?.length ?? 0} campaigns
+                        {allCampaigns?.length ?? 0} campaigns
                     </span>
                     <span className="chip chip-on-dark px-4 py-1.5 text-sm">
                         ${totalRaised.toLocaleString()} raised
@@ -60,10 +74,21 @@ export function HomePage() {
             </section>
 
             <h2 className="eyebrow mb-4">
-                Browse campaigns
+                {search ? `Results for “${search}”` : 'Browse campaigns'}
             </h2>
 
-            {!campaigns || campaigns.length === 0 ? (
+            {search && (
+                <p className="-mt-2 mb-4 text-sm text-ink-muted" aria-live="polite">
+                    {campaigns?.length ?? 0} found ·{' '}
+                    <Link to="/browse" className="font-semibold text-accent-600 underline dark:text-accent-300">
+                        Clear search
+                    </Link>
+                </p>
+            )}
+
+            {search && campaigns?.length === 0 ? (
+                <p className="py-8 text-center text-ink-muted">No fundraisers match your search.</p>
+            ) : !campaigns || campaigns.length === 0 ? (
                 // "Empty state" card, like the one in the design: centred icon + muted text + CTA
                 <div className="card mx-auto max-w-md p-8 text-center sm:p-12">
                     <div aria-hidden className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-glass/60 text-2xl shadow-glass-sm">
