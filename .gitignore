@@ -4,7 +4,11 @@
 ## Get latest from `dotnet new gitignore`
 
 # dotenv files
+# Ignore every env file (.env, .env.local, .env.production, ...) in any folder,
+# but keep .env.example: it documents the variables with placeholder values only.
 .env
+.env.*
+!.env.example
 
 # User-specific files
 *.rsuser
@@ -486,5 +490,7 @@ $RECYCLE.BIN/
 # Vim temporary swap files
 *.swp
 
+
+# Markdown notes (docs/, journals) stay local and are not pushed to GitHub.
+# Files already tracked, such as README.md, are not affected by this rule.
 *.md
-.env
