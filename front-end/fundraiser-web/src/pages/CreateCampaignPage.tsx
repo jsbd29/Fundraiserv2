@@ -54,22 +54,21 @@ export function CreateCampaignPage() {
     const tomorrow = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
 
     return (
-        <div className="card mx-auto mt-6 max-w-xl p-8">
-            <p className="eyebrow">New campaign</p>
-            <h1 className="h-page mt-1">Start a New Campaign</h1>
-            <p className="mt-1 text-sm text-ink-muted">
+        <div className="mx-auto max-w-xl rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+            <h1 className="text-2xl font-bold text-slate-900">Start a New Campaign</h1>
+            <p className="mt-1 text-sm text-slate-500">
                 Share your story, set a funding goal, and choose a deadline.
             </p>
 
             {error && (
-                <div className="alert-error mt-4">
+                <div className="mt-4 rounded-lg bg-red-50 p-3 text-sm font-medium text-red-700">
                     {error}
                 </div>
             )}
 
             <form onSubmit={handleSubmit} className="mt-6 space-y-5">
                 <div>
-                    <label className="label">
+                    <label className="block text-sm font-medium text-slate-700">
                         Campaign Title
                     </label>
                     <input
@@ -80,12 +79,12 @@ export function CreateCampaignPage() {
                         value={title}
                         onChange={(e) => setTitle(e.target.value)}
                         placeholder="Community Robotics Lab Equipment"
-                        className="input"
+                        className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
                     />
                 </div>
 
                 <div>
-                    <label className="label">
+                    <label className="block text-sm font-medium text-slate-700">
                         Description
                     </label>
                     <textarea
@@ -96,13 +95,13 @@ export function CreateCampaignPage() {
                         value={description}
                         onChange={(e) => setDescription(e.target.value)}
                         placeholder="Explain what you are raising funds for and how contributions will be used (minimum 20 characters)..."
-                        className="input"
+                        className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
                     />
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2">
                     <div>
-                        <label className="label">
+                        <label className="block text-sm font-medium text-slate-700">
                             Goal Amount ($)
                         </label>
                         <input
@@ -114,12 +113,12 @@ export function CreateCampaignPage() {
                             value={goalAmount}
                             onChange={(e) => setGoalAmount(e.target.value)}
                             placeholder="2500"
-                            className="input"
+                            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
                         />
                     </div>
 
                     <div>
-                        <label className="label">
+                        <label className="block text-sm font-medium text-slate-700">
                             Deadline
                         </label>
                         <input
@@ -128,7 +127,7 @@ export function CreateCampaignPage() {
                             min={tomorrow}
                             value={deadline}
                             onChange={(e) => setDeadline(e.target.value)}
-                            className="input"
+                            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
                         />
                     </div>
                 </div>
@@ -136,7 +135,7 @@ export function CreateCampaignPage() {
                 <button
                     type="submit"
                     disabled={createMutation.isPending}
-                    className="btn btn-primary w-full"
+                    className="w-full rounded-lg bg-emerald-600 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
                 >
                     {createMutation.isPending ? 'Publishing...' : 'Publish Campaign'}
                 </button>
