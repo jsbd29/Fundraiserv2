@@ -20,6 +20,28 @@ jobs:
     name: API (.NET 10)
     runs-on: ubuntu-latest
     # Runs at the repo root so restore/build/test cover the whole solution (API + tests).
+
+    # A throwaway PostgreSQL for the integration tests. The database name ends in "_test"
+    # because tests/Fundraiser.Tests/Infrastructure/ApiFactory.cs refuses any other name
+    # (the tests delete and recreate the database they use).
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: fundraiser_test
+        ports:
+          - 5432:5432
+        # Wait until Postgres accepts connections before the steps start.
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # Read by ApiFactory.BuildTestConnectionString(). Not a real secret: CI-only container.
+      FUNDRAISER_TEST_DB: Host=localhost;Port=5432;Database=fundraiser_test;Username=postgres;Password=postgres
     steps:
       - uses: actions/checkout@v5
 
@@ -43,10 +65,12 @@ jobs:
       - name: Build
         run: dotnet build --no-restore --configuration Release
 
-      # Integration tests start a real PostgreSQL container (Testcontainers);
-      # GitHub's ubuntu runners have Docker installed.
+      # Integration tests run against the real PostgreSQL service above.
+      # global.json switches `dotnet test` to Microsoft.Testing.Platform (MTP). MTP does not
+      # accept VSTest options such as --logger: it exits with code 5 (invalid command line)
+      # before running any test. That is what broke CI in PR #5.
       - name: Test
-        run: dotnet test --no-build --configuration Release --logger "console;verbosity=normal"
+        run: dotnet test --no-build --configuration Release
 
   web:
     name: Web (React + TypeScript)
