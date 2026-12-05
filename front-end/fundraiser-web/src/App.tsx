@@ -13,9 +13,12 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 
 export default function App() {
   return (
-    <div className="min-h-screen bg-canvas text-ink">
+    // No background here: <body> paints the canvas colour and the colourful blobs
+    // (index.css). A bg-canvas on this div used to cover the blobs completely.
+    <div className="min-h-screen text-ink">
       <Navbar />
-      <main className="mx-auto max-w-5xl px-4 pb-16 pt-6">
+      {/* Wider on big screens (max-w-6xl) and more side padding as the window grows. */}
+      <main className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6 lg:px-8">
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/login" element={<LoginPage />} />

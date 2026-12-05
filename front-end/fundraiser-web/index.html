@@ -4,7 +4,31 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Tells the browser both themes are supported (native controls follow the theme). -->
+    <meta name="color-scheme" content="light dark" />
     <title>Fundraiser</title>
+    <!--
+      Runs BEFORE the page is painted: applies the saved Display options to <html> so a
+      dark-mode user never sees a white flash while React loads. React (PreferencesContext.tsx)
+      takes over afterwards. Keep the storage key and attribute names in sync with that file.
+    -->
+    <script>
+      (function () {
+        var p = {};
+        try { p = JSON.parse(localStorage.getItem('fundraiser_prefs')) || {}; } catch (e) {}
+        var matches = function (q) { return window.matchMedia(q).matches; };
+        var theme = p.theme === 'light' || p.theme === 'dark'
+          ? p.theme
+          : (matches('(prefers-color-scheme: dark)') ? 'dark' : 'light');
+        var reduce = typeof p.reduceMotion === 'boolean' ? p.reduceMotion : matches('(prefers-reduced-motion: reduce)');
+        var root = document.documentElement;
+        root.dataset.theme = theme;
+        root.dataset.palette = p.colorBlind === true ? 'cb' : 'default';
+        root.dataset.text = String(p.textSize === 115 || p.textSize === 130 ? p.textSize : 100);
+        root.dataset.motion = reduce ? 'reduce' : 'auto';
+        root.style.colorScheme = theme;
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -32,14 +32,14 @@ export function HomePage() {
         <div>
             {/* HERO: the page's single dark focal block (.card-deep, steel → lavender).
                 The blurred circle is a decorative "light source" for depth. */}
-            <section className="card card-deep relative mb-10 p-8 sm:p-10">
+            <section className="card card-deep relative mb-8 p-6 sm:mb-10 sm:p-10">
                 <div
                     aria-hidden
-                    className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-lavender-400/40 blur-3xl"
+                    className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-accent-400/40 blur-3xl"
                 />
 
-                <p className="eyebrow text-lavender-200">Community fundraising</p>
-                <h1 className="h-page mt-2 text-white sm:text-4xl">Active Fundraisers</h1>
+                <p className="eyebrow text-white">Community fundraising</p>
+                <h1 className="h-page mt-2 text-white">Active Fundraisers</h1>
                 <p className="mt-2 max-w-lg text-sm text-white/75">
                     Support community projects or start your own campaign.
                 </p>
@@ -52,7 +52,8 @@ export function HomePage() {
                     <span className="chip chip-on-dark px-4 py-1.5 text-sm">
                         ${totalRaised.toLocaleString()} raised
                     </span>
-                    <Link to="/campaigns/new" className="btn btn-accent ml-auto">
+                    {/* Full-width on phones (easy to tap), pushed to the right from sm up */}
+                    <Link to="/campaigns/new" className="btn btn-accent w-full sm:ml-auto sm:w-auto">
                         + Start a campaign
                     </Link>
                 </div>
@@ -64,8 +65,8 @@ export function HomePage() {
 
             {!campaigns || campaigns.length === 0 ? (
                 // "Empty state" card, like the one in the design: centred icon + muted text + CTA
-                <div className="card mx-auto max-w-md p-12 text-center">
-                    <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-white/60 text-2xl shadow-glass-sm">
+                <div className="card mx-auto max-w-md p-8 text-center sm:p-12">
+                    <div aria-hidden className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-glass/60 text-2xl shadow-glass-sm">
                         🌱
                     </div>
                     <p className="mt-4 font-semibold text-ink">Empty here, for now</p>
@@ -75,7 +76,8 @@ export function HomePage() {
                     </Link>
                 </div>
             ) : (
-                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                // 1 column on phones, 2 from sm (640px, large phones / tablets), 3 from lg (1024px, desktops)
+                <div className="grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
                     {campaigns.map((campaign) => (
                         <CampaignCard key={campaign.id} campaign={campaign} />
                     ))}

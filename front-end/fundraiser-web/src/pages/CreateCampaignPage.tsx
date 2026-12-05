@@ -54,7 +54,7 @@ export function CreateCampaignPage() {
     const tomorrow = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
 
     return (
-        <div className="card mx-auto mt-6 max-w-xl p-8">
+        <div className="card mx-auto mt-6 max-w-xl p-5 sm:p-8">
             <p className="eyebrow">New campaign</p>
             <h1 className="h-page mt-1">Start a New Campaign</h1>
             <p className="mt-1 text-sm text-ink-muted">

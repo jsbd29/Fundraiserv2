@@ -1,6 +1,14 @@
 @import "tailwindcss";
 
 /*
+ * DARK MODE VARIANT
+ * By default Tailwind's `dark:` follows the OS setting. Here it follows the
+ * data-theme attribute on <html> instead, which PreferencesContext.tsx sets from the
+ * user's choice (System / Light / Dark). So `dark:bg-x` = "when data-theme is dark".
+ */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+/*
  * DESIGN TOKENS (colours from UI.jpeg + a "liquid glass" material)
  * ------------------------------------------------------------------
  * In Tailwind v4, every variable declared inside @theme becomes a utility class.
@@ -13,7 +21,7 @@
  * COLOUR ROLES (60-30-10 rule, which keeps the page harmonious):
  *   60%  neutral frosted glass  → every card / panel (one material, no random tints)
  *   30%  sage                   → brand + primary action + "selected" state
- *   10%  lavender               → accent: focus glow, info chips, hero gradient
+ *   10%  accent #E01A76         → focus glow, info chips, eyebrows, hero gradient
  *   tiny pink (blush)           → only the logo and the "Log in / Sign up" button
  *   peach                       → only "ended" / warning states
  *   danger (red)                → only destructive actions and errors
@@ -29,25 +37,32 @@
   --color-sage-300: #c5d1c4;
   --color-sage-500: #8fa894;
   --color-sage-600: #7a9480;
-  --color-sage-700: #637b69;
+  --color-sage-700: #637b69; /* primary button background: 4.6:1 with white text (WCAG AA) */
+  --color-sage-800: #52665a; /* primary button hover */
 
   /* Steel (slate-teal): darker accent for pressed/active states and the logo.
      Named "steel" so it doesn't clash with Tailwind's built-in "slate" palette. */
   --color-steel-500: #6f8489;
   --color-steel-600: #5c6f74;
 
-  /* Lavender / purple: second brand colour (focus glow, chips, secondary pills,
-     the hero, gradients). A full scale so we can use light AND deep tones. */
-  --color-lavender-100: #ece9f9;
-  --color-lavender-200: #dad5f3;
-  --color-lavender-300: #c6bfec;
-  --color-lavender-400: #b3abdd;
-  --color-lavender-500: #9d93d2;
-  --color-lavender-600: #7d74b3;
-  --color-lavender-700: #5f578f;
-  --color-lavender-900: #3a3560;
+  /*
+   * Accent: magenta-pink #E01A76 (accent-500), the second brand colour: focus glow,
+   * info chips, eyebrow labels, the hero gradient, the progress-bar fade.
+   * Lighter / darker steps were checked for text contrast (WCAG AA 4.5:1):
+   *   accent-600 text on the light page 5.05:1, accent-700 on accent-100 7.66:1,
+   *   white on accent-500 4.59:1. (Small labels on the dark hero use white: 5.3:1.)
+   * (This replaced the earlier lavender scale.)
+   */
+  --color-accent-100: #fde7f1;
+  --color-accent-200: #fbcfe3;
+  --color-accent-300: #f6a3c8;
+  --color-accent-400: #ee6aa6;
+  --color-accent-500: #e01a76;
+  --color-accent-600: #b8145f;
+  --color-accent-700: #8f0f4a;
+  --color-accent-900: #4a0827;
 
-  /* Blush: a muted dusty pink between peach and lavender. Used as a small accent
+  /* Blush: a muted dusty pink, softer than the accent. Used as a small accent
      only: the navbar logo and the "Log in / Sign up" button. */
   --color-blush-200: #f1d3de;
   --color-blush-300: #e7b9ca;
@@ -58,6 +73,14 @@
   /* Text */
   --color-ink: #3d4749;
   --color-ink-muted: #6f777a;
+
+  /*
+   * Glass material colours. They used to be hard-coded "white" (bg-white/35), which
+   * can't change in dark mode. Now: bg-glass/35, border-rim/50. In dark mode the
+   * overrides further down turn the glass into a dark smoky purple.
+   */
+  --color-glass: #ffffff;
+  --color-rim: #ffffff;
 
   /* Status colours */
   --color-danger: #d2584b;
@@ -75,69 +98,182 @@
   /*
    * Depth comes from STACKING shadows of different sizes: a tight one right under
    * the edge (contact shadow) + a big soft one far below (ambient shadow).
-   * They are tinted purple (rgb 58 53 96 = lavender-900) instead of grey, so the
-   * shadows themselves carry the lavender mood.
+   * They are tinted with the deep accent (--shade = accent-900) instead of grey, so
+   * the shadows themselves carry the brand mood.
+   */
+  /*
+   * Shadow colours come from two runtime variables (defined in @layer base below):
+   *   --shade = the drop-shadow colour (purple in light mode, black in dark mode)
+   *   --shine = the inner rim highlight (white in light mode, dim in dark mode)
+   * Why not just redefine --shadow-glass for dark mode? Tailwind copies shadow values
+   * INTO each shadow-* class at build time, so overriding the variable later does
+   * nothing. A var() INSIDE the value is still looked up at runtime, so that works.
    */
   --shadow-glass:
-    0 1px 2px rgb(58 53 96 / 0.08),
-    0 12px 28px -8px rgb(58 53 96 / 0.22),
-    0 32px 64px -24px rgb(58 53 96 / 0.3),
-    inset 0 1px 0 rgb(255 255 255 / 0.85),
-    inset 0 -1px 0 rgb(255 255 255 / 0.25),
-    inset 0 0 24px rgb(255 255 255 / 0.18);
+    0 1px 2px rgb(var(--shade) / 0.08),
+    0 12px 28px -8px rgb(var(--shade) / 0.22),
+    0 32px 64px -24px rgb(var(--shade) / 0.3),
+    inset 0 1px 0 rgb(var(--shine) / 0.85),
+    inset 0 -1px 0 rgb(var(--shine) / 0.25),
+    inset 0 0 24px rgb(var(--shine) / 0.18);
   /* Stronger version for hover: the panel "rises" towards you */
   --shadow-glass-lg:
-    0 2px 4px rgb(58 53 96 / 0.1),
-    0 20px 40px -10px rgb(58 53 96 / 0.3),
-    0 48px 80px -28px rgb(58 53 96 / 0.38),
-    inset 0 1px 0 rgb(255 255 255 / 0.9),
-    inset 0 0 24px rgb(255 255 255 / 0.2);
+    0 2px 4px rgb(var(--shade) / 0.1),
+    0 20px 40px -10px rgb(var(--shade) / 0.3),
+    0 48px 80px -28px rgb(var(--shade) / 0.38),
+    inset 0 1px 0 rgb(var(--shine) / 0.9),
+    inset 0 0 24px rgb(var(--shine) / 0.2);
   --shadow-glass-sm:
-    0 1px 2px rgb(58 53 96 / 0.1),
-    0 6px 16px -4px rgb(58 53 96 / 0.25),
-    inset 0 1px 0 rgb(255 255 255 / 0.6);
+    0 1px 2px rgb(var(--shade) / 0.1),
+    0 6px 16px -4px rgb(var(--shade) / 0.25),
+    inset 0 1px 0 rgb(var(--shine) / 0.6);
   /*
    * Glass BUTTON shadow: a small drop shadow, a bright rim along the top edge,
    * and a soft white glow rising from the bottom inside the pill (light passing
    * through a glass capsule and collecting at its lower curve).
    */
   --shadow-glass-btn:
-    0 1px 2px rgb(58 53 96 / 0.12),
-    0 8px 18px -6px rgb(58 53 96 / 0.3),
-    inset 0 1px 1px rgb(255 255 255 / 0.9),
-    inset 0 -6px 12px -6px rgb(255 255 255 / 0.55);
+    0 1px 2px rgb(var(--shade) / 0.12),
+    0 8px 18px -6px rgb(var(--shade) / 0.3),
+    inset 0 1px 1px rgb(var(--shine) / 0.9),
+    inset 0 -6px 12px -6px rgb(var(--shine) / 0.55);
   --shadow-glass-btn-hover:
-    0 2px 4px rgb(58 53 96 / 0.14),
-    0 14px 28px -8px rgb(58 53 96 / 0.38),
-    inset 0 1px 1px rgb(255 255 255 / 1),
-    inset 0 -8px 14px -6px rgb(255 255 255 / 0.7);
+    0 2px 4px rgb(var(--shade) / 0.14),
+    0 14px 28px -8px rgb(var(--shade) / 0.38),
+    inset 0 1px 1px rgb(var(--shine) / 1),
+    inset 0 -8px 14px -6px rgb(var(--shine) / 0.7);
   /* Inset: used for inputs and tracks, which sit "inside" the glass */
-  --shadow-pressed: inset 0 2px 6px rgb(58 53 96 / 0.18), inset 0 -1px 0 rgb(255 255 255 / 0.6);
-  /* Lavender focus ring from the "Focused" input in the design */
-  --shadow-glow: 0 0 0 3px var(--color-lavender-300), 0 0 22px var(--color-lavender-500);
+  --shadow-pressed: inset 0 2px 6px rgb(var(--shade) / 0.18), inset 0 -1px 0 rgb(var(--shine) / 0.6);
+  /* Accent focus ring (glow around the focused input / button) */
+  --shadow-glow: 0 0 0 3px var(--color-accent-300), 0 0 22px var(--color-accent-500);
 }
 
 /* Page-wide defaults */
 @layer base {
+  /*
+   * Runtime variables for the page background and shadow colours.
+   * The blocks below override them per theme / palette.
+   */
+  :root {
+    --shade: 74 8 39; /* accent-900: drop shadows carry a hint of the accent */
+    --shine: 255 255 255; /* rim highlights on glass */
+    --blob-1: rgb(143 168 148 / 0.55); /* sage, top-left */
+    --blob-2: rgb(224 26 118 / 0.28); /* accent #E01A76, top-right (lower opacity: it's vivid) */
+    --blob-3: rgb(233 203 174 / 0.45); /* peach, bottom-right */
+    --page-base: linear-gradient(160deg, #e3e0ee 0%, #e7e5e1 50%, #dde4dc 100%);
+  }
+
+  /*
+   * DARK THEME: <html data-theme="dark">
+   * Only VARIABLES change. Every class that uses them (text-ink, bg-canvas, bg-glass,
+   * shadow-glass...) recolours itself, so components don't need dark: on every element.
+   */
+  :root[data-theme="dark"] {
+    --color-canvas: #15141f;
+    --color-surface: #1d1b2b;
+    --color-ink: #ecebf3;
+    --color-ink-muted: #a8a6b8;
+    --color-glass: #2a2740; /* smoky purple glass instead of white */
+    --color-rim: #9a8a96; /* dim mauve rim; white would glare on dark */
+    --shade: 0 0 0;
+    --shine: 160 150 165;
+    --blob-1: rgb(99 123 105 / 0.35);
+    --blob-2: rgb(143 15 74 / 0.4);
+    --blob-3: rgb(168 96 124 / 0.22);
+    --page-base: linear-gradient(160deg, #17152a 0%, #15141f 50%, #141c19 100%);
+  }
+
+  /*
+   * COLOR-BLIND PALETTE: <html data-palette="cb">
+   * Okabe-Ito colours, chosen to stay distinguishable for protanopia, deuteranopia
+   * and tritanopia. Green → blue, red → vermillion, peach → orange. Because buttons,
+   * the progress bar and chips all use the sage-* tokens, overriding the tokens
+   * recolours all of them at once. Meaning never relies on colour alone anyway:
+   * chips also carry an icon + text (see CampaignCard.tsx).
+   */
+  :root[data-palette="cb"] {
+    --color-sage-100: #dbeefa;
+    --color-sage-300: #a6d4f0;
+    --color-sage-500: #56b4e9;
+    --color-sage-600: #2b94d1;
+    --color-sage-700: #0072b2; /* 5.2:1 with white */
+    --color-sage-800: #005a8c;
+    --color-danger: #b34d00; /* vermillion, darkened for 4.5:1 with white */
+    --color-danger-soft: #fbe3d1;
+    --color-peach: #e69f00;
+    --color-peach-soft: #fcefd0;
+    /* accent → Okabe-Ito reddish purple: a vivid magenta sits too close to the danger red */
+    --color-accent-100: #f7e6ef;
+    --color-accent-200: #efcfe1;
+    --color-accent-300: #e2acca;
+    --color-accent-400: #d690b8;
+    --color-accent-500: #cc79a7;
+    --color-accent-600: #94466f;
+    --color-accent-700: #7f3d63;
+    --color-accent-900: #3f1e31;
+    --blob-2: rgb(204 121 167 / 0.35);
+    --blob-1: rgb(86 180 233 / 0.45);
+    --blob-3: rgb(230 159 0 / 0.3);
+  }
+  :root[data-palette="cb"][data-theme="dark"] {
+    --blob-1: rgb(0 114 178 / 0.35);
+    --blob-3: rgb(230 159 0 / 0.18);
+  }
+
+  /*
+   * TEXT SIZE: Tailwind sizes text, spacing and widths in rem (= root font size), so
+   * changing the root size scales the whole layout together, not just the letters.
+   */
+  :root[data-text="115"] {
+    font-size: 115%;
+  }
+  :root[data-text="130"] {
+    font-size: 130%;
+  }
+
+  /*
+   * REDUCE MOTION: no transitions, animations or hover "lifts".
+   * Turned on in the Display options, or by default when the OS asks for it.
+   */
+  :root[data-motion="reduce"] *,
+  :root[data-motion="reduce"] *::before,
+  :root[data-motion="reduce"] *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+  /* Hover/press "lifts" only. Not every translate: the switch knob uses one for its position. */
+  :root[data-motion="reduce"] .card-hover:hover,
+  :root[data-motion="reduce"] .btn:hover,
+  :root[data-motion="reduce"] .btn:active {
+    translate: none !important;
+  }
+
   body {
     @apply min-h-screen bg-canvas text-ink antialiased;
-    /*
-     * Glass is only visible when there is something colourful BEHIND it to blur.
-     * These large, soft radial "blobs" in the palette colours give the frosted
-     * panels something to refract. background-attachment: fixed keeps them still
-     * while the content scrolls over them (like a real pane of glass).
-     */
-    /*
-     * Layers are listed top → bottom; the LAST one is the base wash.
-     * Only the three main hues (sage, lavender, a little peach), large and soft,
-     * so the glass has colour to refract without the background fighting the content.
-     */
+  }
+
+  /*
+   * Glass is only visible when there is something colourful BEHIND it to blur.
+   * These large, soft radial "blobs" give the frosted panels something to refract.
+   * Layers are listed top → bottom; the LAST one is the base wash.
+   *
+   * It's a fixed layer behind the page (not body { background-attachment: fixed })
+   * because iOS Safari ignores background-attachment: fixed and repaints it badly
+   * while scrolling. z-index: -1 puts it under all the content.
+   */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
     background-image:
-      radial-gradient(42rem 42rem at 5% 0%, rgb(143 168 148 / 0.55), transparent 65%),
-      radial-gradient(40rem 40rem at 100% 10%, rgb(157 147 210 / 0.55), transparent 65%),
-      radial-gradient(36rem 36rem at 80% 100%, rgb(233 203 174 / 0.45), transparent 65%),
-      linear-gradient(160deg, #e3e0ee 0%, #e7e5e1 50%, #dde4dc 100%);
-    background-attachment: fixed;
+      radial-gradient(42rem 42rem at 5% 0%, var(--blob-1), transparent 65%),
+      radial-gradient(40rem 40rem at 100% 10%, var(--blob-2), transparent 65%),
+      radial-gradient(36rem 36rem at 80% 100%, var(--blob-3), transparent 65%),
+      var(--page-base);
   }
 }
 
@@ -145,13 +281,14 @@
  * glass: the core "liquid glass" material. Declared with @utility (not inside
  * @layer components) because Tailwind v4 only lets you @apply real utilities,
  * and .card below does "@apply glass". It can also be used directly: className="glass".
- *  - bg-white/35           → translucent white tint (35% opacity)
+ *  - bg-glass/35           → translucent tint (white in light mode, smoky purple in dark)
+ *  - dark:bg-glass/60      → dark glass needs more body, or the text floats on the background
  *  - backdrop-blur-xl      → blurs whatever is behind the element (the frosted look)
  *  - backdrop-saturate-150 → boosts the colours seen through it (the "liquid" vividness)
- *  - border-white/50       → thin bright rim
+ *  - border-rim/50         → thin bright rim
  */
 @utility glass {
-  @apply border border-white/50 bg-white/35 shadow-glass backdrop-blur-xl backdrop-saturate-150;
+  @apply border border-rim/50 bg-glass/35 shadow-glass backdrop-blur-xl backdrop-saturate-150 dark:bg-glass/60;
 }
 
 /*
@@ -160,7 +297,7 @@
  * Also an @utility (not a component class) so the button variants can @apply it.
  */
 @utility text-on-glass {
-  @apply text-white [text-shadow:0_1px_2px_rgb(58_53_96/0.35)];
+  @apply text-white [text-shadow:0_1px_2px_rgb(74_8_39/0.35)];
 }
 
 /*
@@ -172,7 +309,7 @@
 @layer components {
   /* A rounded glass panel: the basic building block of every page */
   .card {
-    @apply glass relative overflow-hidden rounded-3xl p-6;
+    @apply glass relative overflow-hidden rounded-3xl p-5 sm:p-6; /* less padding on phones */
   }
   /*
    * Specular sheen: a diagonal white gradient over the top-left of every card,
@@ -181,16 +318,26 @@
    */
   .card::before {
     content: "";
-    @apply pointer-events-none absolute inset-0 rounded-[inherit] bg-linear-to-br from-white/40 via-white/5 to-transparent;
+    @apply pointer-events-none absolute inset-0 rounded-[inherit] bg-linear-to-br from-white/40 via-white/5 to-transparent dark:from-white/8;
   }
 
   /*
-   * The ONE dark block per page (home hero, "Raised" box): steel → lavender glass.
+   * The ONE dark block per page (home hero, "Raised" box): steel → deep accent glass.
    * It's the focal point, so it's the only place with strong contrast.
    * Text inside must be light, so this also sets text-white.
    */
   .card-deep {
-    @apply border-white/30 bg-linear-to-br from-steel-600/85 to-lavender-700/80 text-white;
+    @apply border-white/30 bg-linear-to-br from-steel-600/85 to-accent-700/80 text-white;
+  }
+
+  /*
+   * Popover panels (Display options, phone menu). They live INSIDE the glass navbar, and
+   * an element with backdrop-filter stops its children from blurring the page behind
+   * (it becomes their "backdrop root"). A see-through panel would then show page text
+   * behind the settings, so popovers use a near-solid surface instead of glass.
+   */
+  .popover {
+    @apply rounded-3xl border border-rim/50 bg-surface/95 shadow-glass-lg;
   }
 
   /* Hover "lift" for clickable cards: moves up and the shadow grows (more depth) */
@@ -227,25 +374,26 @@
     @apply pointer-events-none absolute inset-x-0 top-0 -z-10 h-1/2 rounded-t-full bg-linear-to-b from-white/55 to-white/0;
   }
 
+  /* pointer-coarse = a finger, not a mouse: make small buttons at least 44px tall (WCAG touch target) */
   .btn-sm {
-    @apply px-3.5 py-1.5 text-xs;
+    @apply px-3.5 py-1.5 text-xs pointer-coarse:min-h-11;
   }
   /*
    * Button hierarchy: ONE primary per area, everything else secondary.
    *   primary   (sage)      → the main action (Donate, Publish, Log in, Start a campaign)
    *   secondary (white)     → everything else (Cancel, Edit, Log out, amount chips)
-   *   accent    (lavender)  → a primary action placed on the dark hero
+   *   accent    (pink)      → a primary action placed on the dark hero
    *   blush     (pink)      → only the navbar "Log in / Sign up"
    *   danger / danger-soft  → delete
    */
   .btn-primary {
-    @apply text-on-glass border-white/50 bg-sage-500/90 hover:bg-sage-600/95;
+    @apply text-on-glass border-white/50 bg-sage-700 hover:bg-sage-800; /* solid sage-700: 4.6:1 with white (sage-500 was 2.4:1) */
   }
   .btn-secondary {
-    @apply border-white/80 bg-white/65 text-ink hover:bg-white/85;
+    @apply border-rim/80 bg-glass/65 text-ink hover:bg-glass/85;
   }
   .btn-accent {
-    @apply border-white/60 bg-lavender-200/90 text-lavender-900 hover:bg-lavender-100;
+    @apply border-white/60 bg-accent-200/90 text-accent-900 hover:bg-accent-100;
   }
   .btn-blush {
     @apply text-on-glass border-white/50 bg-blush-400/90 hover:bg-blush-500/95;
@@ -254,7 +402,7 @@
     @apply text-on-glass border-white/40 bg-danger/85 hover:bg-danger/95;
   }
   .btn-danger-soft {
-    @apply border-white/70 bg-danger-soft/85 text-danger hover:bg-danger-soft;
+    @apply border-rim/70 bg-danger-soft/85 text-danger hover:bg-danger-soft dark:bg-danger/20 dark:text-[#f4b3aa];
   }
 
   /*
@@ -264,10 +412,15 @@
    *   .h-section card / section title
    */
   .eyebrow {
-    @apply text-xs font-semibold tracking-[0.18em] text-lavender-600 uppercase;
+    @apply text-xs font-semibold tracking-[0.18em] text-accent-600 uppercase dark:text-accent-300;
   }
+  /*
+   * Fluid size: clamp(min, preferred, max). Grows smoothly with the window width (vw)
+   * between 28px on phones and 40px on desktops, instead of jumping at breakpoints.
+   * break-words stops a long title without spaces from overflowing a narrow screen.
+   */
   .h-page {
-    @apply text-3xl font-semibold tracking-tight text-ink;
+    @apply text-[clamp(1.75rem,1.3rem+1.8vw,2.5rem)] leading-tight font-semibold tracking-tight break-words text-ink;
   }
   .h-section {
     @apply text-lg font-semibold text-ink;
@@ -278,10 +431,11 @@
     @apply mb-1.5 block text-sm font-medium text-ink;
   }
 
-  /* Inputs look like a darker well inside the glass; on focus they glow lavender. */
+  /* Inputs look like a darker well inside the glass; on focus they glow in the accent colour. */
   .input {
-    @apply w-full rounded-full border border-white/40 bg-white/30 px-4 py-2.5 text-sm text-ink shadow-pressed transition;
-    @apply placeholder:text-ink-muted/70 focus:bg-white/60 focus:shadow-glow focus:outline-none;
+    /* text-base on phones: iOS Safari zooms the whole page into any input under 16px */
+    @apply w-full rounded-full border border-rim/40 bg-glass/30 px-4 py-2.5 text-base text-ink shadow-pressed transition sm:text-sm dark:bg-glass/50;
+    @apply placeholder:text-ink-muted/70 focus:bg-glass/60 focus:shadow-glow focus:outline-none dark:focus:bg-glass/80;
   }
   /* Textareas can't be fully round pills, so they get big rounded corners instead */
   textarea.input {
@@ -293,13 +447,13 @@
     @apply inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold;
   }
   .chip-accent {
-    @apply border-lavender-200 bg-lavender-100/90 text-lavender-700; /* info: "12d left" */
+    @apply border-accent-200 bg-accent-100/90 text-accent-700 dark:border-accent-700 dark:bg-accent-900/60 dark:text-accent-200; /* info: "12d left" */
   }
   .chip-brand {
-    @apply border-sage-300/60 bg-sage-100/90 text-sage-700; /* money / progress */
+    @apply border-sage-300/60 bg-sage-100/90 text-sage-700 dark:border-sage-700 dark:bg-sage-700/35 dark:text-sage-100; /* money / progress */
   }
   .chip-warm {
-    @apply border-peach/60 bg-peach-soft/90 text-ink; /* "Ended" */
+    @apply border-peach/60 bg-peach-soft/90 text-ink dark:border-peach/40 dark:bg-peach/15 dark:text-peach-soft; /* "Ended" */
   }
   .chip-on-dark {
     @apply border-white/30 bg-white/15 text-white; /* chips inside .card-deep */
@@ -307,13 +461,13 @@
 
   /* Feedback banners (tinted glass) */
   .alert-error {
-    @apply rounded-2xl border border-danger/20 bg-danger-soft/70 p-3 text-sm font-medium text-danger backdrop-blur-md;
+    @apply rounded-2xl border border-danger/20 bg-danger-soft/70 p-3 text-sm font-medium text-danger backdrop-blur-md dark:border-danger/40 dark:bg-danger/15 dark:text-[#f4b3aa];
   }
   .alert-success {
-    @apply rounded-2xl border border-white/50 bg-sage-100/70 p-3 text-sm font-medium text-sage-700 backdrop-blur-md;
+    @apply rounded-2xl border border-rim/50 bg-sage-100/70 p-3 text-sm font-medium text-sage-700 backdrop-blur-md dark:bg-sage-700/30 dark:text-sage-100;
   }
   .alert-warning {
-    @apply rounded-2xl border border-white/50 bg-peach-soft/75 p-4 text-sm text-ink shadow-glass-sm backdrop-blur-md;
+    @apply rounded-2xl border border-rim/50 bg-peach-soft/75 p-4 text-sm text-ink shadow-glass-sm backdrop-blur-md dark:bg-peach/15;
   }
 
   /*
@@ -322,20 +476,21 @@
    * .segmented-item-active class.
    */
   .segmented {
-    @apply grid gap-1 rounded-full border border-white/40 bg-white/25 p-1 shadow-pressed;
+    @apply grid gap-1 rounded-full border border-rim/40 bg-glass/25 p-1 shadow-pressed;
   }
   .segmented-item {
-    @apply rounded-full py-2 text-sm font-semibold text-ink-muted transition hover:text-ink;
+    @apply rounded-full py-2 text-sm font-semibold text-ink-muted transition hover:text-ink pointer-coarse:min-h-11;
+    @apply focus-visible:shadow-glow focus-visible:outline-none;
   }
   .segmented-item-active {
-    @apply text-on-glass bg-sage-500/90 shadow-glass-sm;
+    @apply text-on-glass bg-sage-700 shadow-glass-sm; /* same contrast fix as .btn-primary */
   }
 
-  /* Progress bar: a recessed glass track with a sage → lavender fill */
+  /* Progress bar: a recessed glass track with a sage → accent fill */
   .progress-track {
-    @apply h-2.5 w-full overflow-hidden rounded-full bg-white/30 shadow-pressed;
+    @apply h-2.5 w-full overflow-hidden rounded-full bg-glass/30 shadow-pressed dark:bg-black/30;
   }
   .progress-fill {
-    @apply h-full rounded-full bg-linear-to-r from-sage-500 to-lavender-500 shadow-[inset_0_1px_0_rgb(255_255_255/0.5)] transition-all duration-500;
+    @apply h-full rounded-full bg-linear-to-r from-sage-500 to-accent-500 shadow-[inset_0_1px_0_rgb(255_255_255/0.5)] transition-all duration-500;
   }
 }

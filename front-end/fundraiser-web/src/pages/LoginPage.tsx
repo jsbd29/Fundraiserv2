@@ -60,7 +60,7 @@ export function LoginPage() {
     const inputClass = 'input';
 
     return (
-        <div className="card mx-auto mt-6 max-w-md p-8">
+        <div className="card mx-auto mt-6 max-w-md p-5 sm:p-8">
             {/* Same heading pattern as every other page: eyebrow + title */}
             <p className="eyebrow">Fundraiser</p>
             <h1 className="h-page mb-6 mt-1">{mode === 'login' ? 'Welcome back' : 'Create your account'}</h1>
